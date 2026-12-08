@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORBIT · Campo Clínico | Portal Interactivo de Simuladores</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      interpolate-size: allow-keywords;
+    }
+
+    body {
+      background-color: #050914;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+    }
+
+    .bg-clinical-grid {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    }
+
+    /* Barra de progreso vinculada al scroll */
+    @keyframes scroll-progress-grow {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+    .scroll-progress-bar {
+      transform-origin: 0% 50%;
+      animation: scroll-progress-grow linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* View Transitions API */
+    #main-view-container {
+      view-transition-name: main-view;
+    }
+    @keyframes vt-fade-out {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to   { opacity: 0; transform: translateY(-14px) scale(0.98); }
+    }
+    @keyframes vt-fade-in {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    ::view-transition-old(main-view) {
+      animation: 0.28s cubic-bezier(0.4, 0, 0.2, 1) both vt-fade-out;
+    }
+    ::view-transition-new(main-view) {
+      animation: 0.34s cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+    }
+
+    /* Tarjetas con @starting-style */
+    .orbit-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+      transition-delay: var(--stagger-delay, 0ms);
+    }
+    @starting-style {
+      .orbit-card {
+        opacity: 0;
+        transform: translateY(24px) scale(0.95);
+      }
+    }
+
+    /* Acordeón <details> animado */
+    details.orbit-details {
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+    details.orbit-details[open] {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(17, 28, 53, 0.92);
+    }
+    details.orbit-details summary { list-style: none; cursor: pointer; }
+    details.orbit-details summary::-webkit-details-marker { display: none; }
+    details.orbit-details .details-chevron { transition: transform 0.3s ease; }
+    details.orbit-details[open] .details-chevron { transform: rotate(180deg); color: #38bdf8; }
+
+    @keyframes pulse-surgical-beam {
+      0%, 100% { opacity: 0.5; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+    .surgical-glow { animation: pulse-surgical-beam 6s ease-in-out infinite; }
+
+    /* Visor Iframe */
+    .app-iframe {
+      width: 100%;
+      height: 85vh;
+      min-height: 680px;
+      border: none;
+      display: block;
+      background: #050811;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500 selection:text-slate-950 bg-clinical-grid">
+
+  <!-- Barra de progreso superior -->
+  <div class="fixed top-0 left-0 right-0 h-1 z-50 bg-slate-900/80 pointer-events-none">
+    <div class="scroll-progress-bar h-full w-full bg-gradient-to-r from-sky-400 via-blue-500 to-emerald-400"></div>
+  </div>
+
+  <!-- ENCABEZADO PRINCIPAL (Scroll natural, sin sticky) -->
+  <header class="bg-[#000000] border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Logo ORBIT -->
+      <button onclick="showHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-blue-600/30 border border-sky-400/40 flex items-center justify-center group-hover:border-sky-400 transition-colors">
+          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 4v16M4 12h16" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="9" stroke-dasharray="4 3" class="text-emerald-400"/>
+          </svg>
+          <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-black"></span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold tracking-wider text-base sm:text-lg text-white">ORBIT</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono border border-sky-500/30">CAMPO CLÍNICO</span>
+          </div>
+          <p class="text-[11px] uppercase tracking-widest text-slate-400 font-medium">Portal de Simuladores</p>
+        </div>
+      </button>
+
+      <!-- Navegación Rápida -->
+      <nav id="top-nav" class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+        <!-- Se llena automáticamente desde JS -->
+      </nav>
+
+      <!-- Buscador Ctrl+K -->
+      <button
+        onclick="toggleSearchModal()"
+        class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-medium transition-colors"
+      >
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <span>Buscar módulo</span>
+        <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-slate-800 text-slate-400 rounded border border-slate-700">Ctrl+K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL CON VIEW TRANSITIONS -->
+  <main id="main-view-container" class="flex-1">
+
+    <!-- ========================================================================
+         VISTA 1: PORTADA INTERACTIVA
+         ======================================================================== -->
+    <section id="view-home" class="block">
+      <!-- HERO QUIRÓFANO ORBIT -->
+      <div class="relative overflow-hidden border-b border-slate-800/80 pt-12 pb-16 lg:pt-16 lg:pb-24">
+        <!-- Lámparas Quirúrgicas SVG de fondo -->
+        <div class="absolute inset-0 pointer-events-none overflow-hidden">
+          <div class="surgical-glow absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[460px] bg-gradient-to-b from-sky-400/20 via-blue-500/10 to-transparent rounded-full blur-3xl"></div>
+          <svg class="w-full h-full opacity-20" viewBox="0 0 1440 650" fill="none" preserveAspectRatio="xMidYMin slice">
+            <path d="M280 0 L390 120 L520 155" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
+            <path d="M980 0 L890 110 L780 175" stroke="#64748B" stroke-width="10" stroke-linecap="round"/>
+            <g transform="translate(520, 155) rotate(12)">
+              <ellipse cx="0" cy="0" rx="135" ry="62" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+              <circle cx="0" cy="4" r="14" fill="#38BDF8"/>
+              <circle cx="-55" cy="-5" r="12" fill="#E0F2FE"/>
+              <circle cx="55" cy="-5" r="12" fill="#E0F2FE"/>
+            </g>
+            <g transform="translate(840, 195) rotate(-14)">
+              <ellipse cx="0" cy="0" rx="145" ry="68" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+              <circle cx="0" cy="5" r="15" fill="#38BDF8"/>
+              <circle cx="-60" cy="-6" r="13" fill="#E0F2FE"/>
+              <circle cx="60" cy="-6" r="13" fill="#E0F2FE"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 text-xs font-mono mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span>ECOSISTEMA INTERACTIVO · 4 MÓDULOS ACTIVOS</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.12]">
+            Guía Interactiva Para el Apoyo en <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400">Campo Clínico</span>
+          </h1>
+
+          <p class="mt-5 text-base sm:text-xl text-slate-300 font-light max-w-2xl mx-auto">
+            Accede a tus simuladores de Farmacología, Pediatría y Propedéutica en un solo lugar, sin perder la interactividad ni los gráficos de cada módulo.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="#modulos" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-[0_0_25px_rgba(56,189,248,0.3)] transition-all">
+              Explorar Simuladores ↓
+            </a>
+            <button onclick="openApp('sraa')" class="px-6 py-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-sm transition-all">
+              Abrir Atlas SRAA Directo →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CATÁLOGO INTERACTIVO DE TUS MÓDULOS -->
+      <div id="modulos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Tus Aplicaciones Integradas</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+              Selecciona un Módulo Clínico
+            </h2>
+          </div>
+
+          <!-- Filtros por Área -->
+          <div class="flex flex-wrap gap-2" id="category-filters">
+            <button onclick="filterApps('Todos')" data-cat="Todos" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 transition">Todos</button>
+            <button onclick="filterApps('Farmacología')" data-cat="Farmacología" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-400/40 transition">Farmacología</button>
+            <button onclick="filterApps('Pediatría')" data-cat="Pediatría" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-400/40 transition">Pediatría</button>
+          </div>
+        </div>
+
+        <!-- Grid de Tarjetas Interactivas -->
+        <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Renderizado dinámico desde APPS -->
+        </div>
+      </div>
+
+      <!-- ACORDEÓN DE GUÍA RÁPIDA -->
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-3">
+        <details class="orbit-details">
+          <summary class="px-6 py-4 flex items-center justify-between gap-4">
+            <span class="font-display font-semibold text-sm sm:text-base text-white">
+              💡 Recomendación para Tablet y Computadora
+            </span>
+            <span class="details-chevron text-slate-400">▼</span>
+          </summary>
+          <div class="px-6 pb-5 pt-2 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80 leading-relaxed">
+            Cada simulador se abre en un visor dedicado de pantalla amplia para que sus diagramas SVG, tablas y calculadoras funcionen al 100%. También puedes usar el botón <strong>"Abrir en pestaña nueva"</strong> dentro del visor si deseas verlo a pantalla completa.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         VISTA 2: VISOR INTEGRADO DE TUS APPS (IFRAME)
+         ======================================================================== -->
+    <section id="view-workspace" class="hidden">
+      <!-- Barra de control del visor -->
+      <div class="bg-slate-950 border-b border-slate-800 px-4 sm:px-6 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button
+              onclick="showHome()"
+              class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition flex items-center gap-1.5"
+            >
+              ← Volver a Portada
+            </button>
+            <div class="h-5 w-px bg-slate-800 hidden sm:block"></div>
+            <div>
+              <span id="ws-category" class="text-[10px] font-mono uppercase text-sky-400 block leading-none">Módulo Activo</span>
+              <h2 id="ws-title" class="text-sm font-bold text-white leading-tight mt-0.5">Cargando...</h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <a
+              id="ws-external-link"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500 hover:text-slate-950 border border-sky-400/40 text-sky-300 text-xs font-semibold transition"
+            >
+              Abrir en pestaña nueva ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Iframe donde cargan tus archivos intactos -->
+      <div class="w-full bg-[#050811]">
+        <iframe id="app-frame" class="app-iframe" title="Simulador Clínico Interactivo"></iframe>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL BUSCADOR RÁPIDO (Ctrl+K) -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 px-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center gap-3">
+        <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input id="global-search-input" type="text" oninput="runGlobalSearch(this.value)" placeholder="Buscar SRAA, ablactación, exantemáticas, NOM-004..." class="w-full bg-transparent text-white text-sm focus:outline-none"/>
+        <button onclick="toggleSearchModal()" class="text-xs font-mono text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">ESC</button>
+      </div>
+      <div id="global-search-results" class="max-h-80 overflow-y-auto p-3 space-y-1.5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 bg-[#000000] py-6 px-4 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span class="font-display font-bold text-white">ORBIT · CAMPO CLÍNICO</span>
+      <span>Portal Unificado de Simuladores Interactivos</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE TUS MÓDULOS (Nombres exactos de tus archivos en VS Code)
+    // Si creas otro archivo (ej. DM2.html), solo agrégalo aquí y listo.
+    // =========================================================================
+    const APPS = [
+      {
+        id: 'sraa',
+        file: 'SRAA.html',
+        shortName: 'Atlas SRAA',
+        title: 'Atlas Interactivo y Simulador del SRAA y Antihipertensivos',
+        category: 'Farmacología',
+        accent: 'emerald',
+        badge: 'Módulo 01 · Fisiología & Farmacología',
+        desc: 'Mapa molecular interactivo del eje Renina-Angiotensina-Aldosterona, simulador de 7 familias de antihipertensivos, laboratorio glomerular y retos UMF.',
+        tags: ['IECA / ARA-II', 'Glomérulo', 'Matriz ↑/↓', 'Retos UMF']
+      },
+      {
+        id: 'ablactacion',
+        file: 'Ablactacion.html',
+        shortName: 'Ablactación',
+        title: 'Guía Maestra de Ablactación y Alimentación Complementaria',
+        category: 'Pediatría',
+        accent: 'sky',
+        badge: 'Módulo 02 · Pediatría Preventiva',
+        desc: 'Checklist de madurez (6m), cronograma mes a mes (6-24m), buscador de 36 alimentos, los 9 alérgenos mayores, salud bucodental y escenarios especiales.',
+        tags: ['OMS / NOM-043', '9 Alérgenos', '36 Alimentos', 'Cortes Seguros']
+      },
+      {
+        id: 'exantematicas',
+        file: 'SIMULADOR.html',
+        shortName: 'Exantemáticas',
+        title: 'Atlas Visual de Enfermedades Exantemáticas en Pediatría',
+        category: 'Pediatría',
+        accent: 'rose',
+        badge: 'Módulo 03 · Infectología Pediátrica',
+        desc: 'Modelo anatómico pediátrico con hotspots interactivos, curva fiebre vs. exantema, identificador rápido por signos clave y comparador 1 vs 1.',
+        tags: ['10 Exantemáticas', 'Modelo Anatómico', 'Comparador 1 vs 1']
+      },
+      {
+        id: 'hc',
+        file: 'HC.html',
+        shortName: 'Historia Clínica',
+        title: 'Historia Clínica Pediátrica Interactiva (NOM-004)',
+        category: 'Pediatría',
+        accent: 'amber',
+        badge: 'Módulo 04 · Propedéutica & Clínica',
+        desc: 'Guía de las 8 secciones NOM-004, calculadoras de APGAR y Silverman-Anderson, signos vitales, simulador de 3 casos y constructor de nota clínica.',
+        tags: ['NOM-004', 'APGAR / Silverman', '3 Casos', 'Constructor']
+      }
+    ];
+
+    const ACCENT_STYLES = {
+      emerald: {
+        border: 'hover:border-emerald-400/60',
+        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        btn: 'group-hover:bg-emerald-400 group-hover:text-slate-950'
+      },
+      sky: {
+        border: 'hover:border-sky-400/60',
+        badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        btn: 'group-hover:bg-sky-400 group-hover:text-slate-950'
+      },
+      rose: {
+        border: 'hover:border-rose-400/60',
+        badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        btn: 'group-hover:bg-rose-400 group-hover:text-slate-950'
+      },
+      amber: {
+        border: 'hover:border-amber-400/60',
+        badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        btn: 'group-hover:bg-amber-400 group-hover:text-slate-950'
+      }
+    };
+
+    let currentView = 'home';
+    let currentAppId = null;
+    let activeCategory = 'Todos';
+
+    function runWithTransition(callback) {
+      if (document.startViewTransition) {
+        document.startViewTransition(callback);
+      } else {
+        callback();
+      }
+    }
+
+    function renderTopNav() {
+      const nav = document.getElementById('top-nav');
+      const homeActive = currentView === 'home';
+      let html = `
+        <button onclick="showHome()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+          homeActive ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'text-slate-300 hover:text-white border border-transparent'
+        }">
+          Portada
+        </button>
+      `;
+
+      html += APPS.map(app => {
+        const isActive = currentView === 'workspace' && currentAppId === app.id;
+        return `
+          <button onclick="openApp('${app.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+            isActive ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40' : 'text-slate-300 hover:text-white border border-transparent'
+          }">
+            ${app.shortName}
+          </button>
+        `;
+      }).join('');
+
+      nav.innerHTML = html;
+    }
+
+    function renderAppsGrid() {
+      const grid = document.getElementById('apps-grid');
+      const list = activeCategory === 'Todos'
+        ? APPS
+        : APPS.filter(a => a.category === activeCategory);
+
+      grid.innerHTML = list.map((app, i) => {
+        const st = ACCENT_STYLES[app.accent] || ACCENT_STYLES.sky;
+        return `
+          <article
+            onclick="openApp('${app.id}')"
+            style="--stagger-delay: ${i * 70}ms;"
+            class="orbit-card group cursor-pointer rounded-2xl bg-slate-900/85 border border-slate-800 ${st.border} p-6 flex flex-col justify-between shadow-xl"
+          >
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono border ${st.badge}">${app.badge}</span>
+                <span class="text-[11px] font-mono text-slate-500">${app.file}</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-white leading-snug">${app.title}</h3>
+              <p class="text-sm text-slate-400 mt-2.5 leading-relaxed">${app.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mt-4">
+                ${app.tags.map(t => `<span class="px-2.5 py-1 rounded-md bg-slate-950 border border-slate-800 text-[11px] text-slate-300">${t}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between">
+              <span class="text-xs text-slate-400 font-medium">Abrir simulador interactivo</span>
+              <span class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold text-xs transition-all ${st.btn}">
+                Entrar →
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterApps(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.className = active
+          ? 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 transition'
+          : 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-sky-400/40 transition';
+      });
+      renderAppsGrid();
+    }
+
+    function showHome() {
+      runWithTransition(() => {
+        currentView = 'home';
+        currentAppId = null;
+        document.getElementById('view-workspace').classList.add('hidden');
+        document.getElementById('view-home').classList.remove('hidden');
+        renderTopNav();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    }
+
+    function openApp(appId) {
+      const app = APPS.find(a => a.id === appId);
+      if (!app) return;
+
+      runWithTransition(() => {
+        currentView = 'workspace';
+        currentAppId = app.id;
+        document.getElementById('view-home').classList.add('hidden');
+        document.getElementById('view-workspace').classList.remove('hidden');
+
+        document.getElementById('ws-category').textContent = `${app.category} · ${app.file}`;
+        document.getElementById('ws-title').textContent = app.title;
+        document.getElementById('ws-external-link').href = app.file;
+
+        const frame = document.getElementById('app-frame');
+        if (frame.getAttribute('src') !== app.file) {
+          frame.setAttribute('src', app.file);
+        }
+
+        renderTopNav();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    }
+
+    // Buscador Ctrl+K
+    function toggleSearchModal() {
+      const modal = document.getElementById('search-modal');
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const input = document.getElementById('global-search-input');
+        input.value = '';
+        runGlobalSearch('');
+        setTimeout(() => input.focus(), 50);
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function runGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      const box = document.getElementById('global-search-results');
+      const matches = APPS.filter(a =>
+        !q ||
+        a.title.toLowerCase().includes(q) ||
+        a.desc.toLowerCase().includes(q) ||
+        a.tags.some(t => t.toLowerCase().includes(q))
+      );
+
+      box.innerHTML = matches.map(m => `
+        <button
+          onclick="toggleSearchModal(); openApp('${m.id}');"
+          class="w-full text-left p-3 rounded-xl hover:bg-slate-800 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div>
+            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">${m.category}</span>
+            <p class="font-semibold text-white text-sm mt-1">${m.title}</p>
+            <p class="text-xs text-slate-400 line-clamp-1">${m.desc}</p>
+          </div>
+          <span class="text-xs font-mono text-sky-400 shrink-0">Abrir →</span>
+        </button>
+      `).join('');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleSearchModal();
+      } else if (e.key === 'Escape') {
+        document.getElementById('search-modal').classList.add('hidden');
+      }
+    });
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+      renderTopNav();
+      renderAppsGrid();
+    });
+  </script>
+</body>
+</html>

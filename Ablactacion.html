@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Maestra de Ablactación y Alimentación Complementaria en Pediatría</title>
+  <style>
+    /* =====================================================================
+       VARIABLES Y ESTILOS BASE (Tema Oscuro Clínico de Alto Contraste)
+       Sin dependencias externas obligatorias, scroll 100% natural.
+    ===================================================================== */
+    :root {
+      --bg-banner: #000000;
+      --bg-main: #0b0f17;
+      --bg-card: #131a26;
+      --bg-card-alt: #182232;
+      --border: #243044;
+      --border-hover: #364966;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --coral: #f87171;
+      --violet: #a78bfa;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Banner superior sólido #000000 (NO fixed, NO sticky) */
+    .hero-banner {
+      background-color: var(--bg-banner);
+      border-bottom: 1px solid var(--border);
+      padding: 2.25rem 1.25rem 2rem;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.28rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+    .badge-cyan { background: rgba(56, 189, 248, 0.14); color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); }
+    .badge-emerald { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); }
+    .badge-amber { background: rgba(251, 191, 36, 0.14); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+    .badge-coral { background: rgba(248, 113, 113, 0.14); color: var(--coral); border-color: rgba(248, 113, 113, 0.35); }
+    .badge-violet { background: rgba(167, 139, 250, 0.14); color: var(--violet); border-color: rgba(167, 139, 250, 0.35); }
+
+    .hero-title {
+      color: #ffffff;
+      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      max-width: 820px;
+    }
+
+    /* Navegación principal (Scroll natural, en el contenido principal) */
+    .main-content {
+      padding: 1.75rem 1.25rem 3.5rem;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--bg-card-alt);
+      border-color: var(--border-hover);
+      color: #ffffff;
+    }
+
+    .nav-tab.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #1e293b;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .nav-tab.active .nav-num {
+      background: var(--cyan);
+      color: #000000;
+    }
+
+    /* Paneles de módulo */
+    .module-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .module-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tarjetas y Grillas */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-dark {
+      background: #0e141f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+
+    .section-kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 0.25rem;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+
+    /* Botones secundarios y píldoras */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .pill-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      background: #0e141f;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .pill-btn.active {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #000000;
+    }
+
+    /* Checklist interactivo */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.85rem 1rem;
+      background: #0e141f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 0.6rem;
+    }
+    .check-item:hover {
+      border-color: var(--border-hover);
+    }
+    .check-item.checked {
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-hover);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .check-item.checked .check-box {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #000000;
+    }
+
+    /* Listas clínicas */
+    .clinical-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .clinical-list li {
+      position: relative;
+      padding-left: 1.15rem;
+      font-size: 0.89rem;
+      color: #e2e8f0;
+    }
+    .clinical-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    /* Buscador de alimentos */
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      background: #0e141f;
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+      margin-bottom: 0.85rem;
+    }
+    .search-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .food-card {
+      background: #0e141f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    /* Tablas responsivas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 560px;
+    }
+    th {
+      background: #000000;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 0.8rem 0.9rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 0.8rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      color: #e2e8f0;
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Alertas y cajas de énfasis */
+    .callout {
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .callout-emerald { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.4); }
+    .callout-amber { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.4); }
+    .callout-coral { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.45); }
+    .callout-cyan { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.4); }
+    .callout-violet { background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.4); }
+
+    /* Contenedor SVG */
+    .svg-box {
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      max-width: 460px;
+    }
+
+    footer {
+      background: #000000;
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- BANNER SUPERIOR (Fondo negro sólido #000000, scroll natural)          -->
+  <!-- ===================================================================== -->
+  <header class="hero-banner">
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge badge-cyan">OMS</span>
+        <span class="badge badge-emerald">ESPGHAN</span>
+        <span class="badge badge-violet">AAP</span>
+        <span class="badge badge-amber">GPC México • NOM-043-SSA2-2012</span>
+      </div>
+      <h1 class="hero-title">Guía Maestra de Ablactación y Alimentación Complementaria en Pediatría</h1>
+      <p class="hero-subtitle">
+        Plataforma clínica interactiva para estudiantes de medicina y médicos en formación: criterios de madurez, cronograma mes a mes (6–24m), ventana inmunológica de alérgenos, alimentos prohibidos, escenarios especiales, salud bucodental y perlas de consulta de Niño Sano.
+      </p>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Navegación por Pestañas (7 Módulos) -->
+      <nav class="nav-tabs" aria-label="Módulos de Alimentación Complementaria">
+        <button type="button" class="nav-tab active" data-target="mod-1" onclick="switchTab('mod-1')">
+          <span class="nav-num">1</span><span>Fundamentos y Madurez</span>
+        </button>
+        <button type="button" class="nav-tab" data-target="mod-2" onclick="switchTab('mod-2')">
+          <span class="nav-num">2</span><span>Cronograma y Alimentos</span>
+        </button>
+        <button type="button" class="nav-tab" data-target="mod-3" onclick="switchTab('mod-3')">
+          <span class="nav-num">3</span><span>Alérgenos (9 Mayores)</span>
+        </button>
+        <button type="button" class="nav-tab" data-target="mod-4" onclick="switchTab('mod-4')">
+          <span class="nav-num">4</span><span>Qué Evitar y Riesgos</span>
+        </button>
+        <button type="button" class="nav-tab" data-target="mod-5" onclick="switchTab('mod-5')">
+          <span class="nav-num">5</span><span>Escenarios Especiales</span>
+        </button>
+        <button type="button" class="nav-tab" data-target="mod-6" onclick="switchTab('mod-6')">
+          <span class="nav-num">6</span><span>Salud Bucodental</span>
+        </button>
+        <button type="button" class="nav-tab" data-target="mod-7" onclick="switchTab('mod-7')">
+          <span class="nav-num">7</span><span>Tips y Banderas Rojas</span>
+        </button>
+      </nav>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 1: FUNDAMENTOS Y SEÑALES DE MADUREZ (6 MESES)              -->
+      <!-- ================================================================= -->
+      <section id="mod-1" class="module-panel active">
+        <div class="card">
+          <div class="section-kicker">Módulo 1 • Bases Fisiológicas y Neuromotoras</div>
+          <h2 class="section-title">Fundamentos y Señales de Madurez para Iniciar (6 Meses)</h2>
+          <div class="callout callout-cyan" style="margin-top:0.75rem;">
+            <strong>Aclaración Terminológica:</strong> Aunque en México suele decirse coloquialmente <em>"ablactación"</em> (del latín <em>ab-lactare</em>, "quitar la leche"), el término correcto según la OMS y la NOM-043-SSA2-2012 es <strong>Alimentación Complementaria</strong>. Los sólidos <strong>complementan</strong> y NO sustituyen a la leche materna ni a la fórmula infantil, que siguen siendo la principal fuente de energía y nutrientes hasta los 12 meses.
+          </div>
+        </div>
+
+        <!-- Checklist Interactivo de los 5 Criterios de Madurez -->
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Checklist Interactivo: 5 Criterios de Madurez</h3>
+            <p class="muted" style="margin-bottom:0.9rem;">Marca los hitos presentes en tu paciente lactante para evaluar si está listo:</p>
+            <div id="maturity-checklist"></div>
+            <div id="maturity-result" class="callout callout-amber" style="margin-top:0.85rem;"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Fisiología Crítica: La Ventana de los 6 Meses</h3>
+            <div class="callout callout-coral" style="margin-bottom:0.85rem;">
+              <strong style="color:var(--coral);">¿Por qué NO antes de los 4–6 meses?</strong>
+              <ul class="clinical-list" style="margin-top:0.45rem;">
+                <li><strong>Inmadurez renal:</strong> baja tasa de filtración glomerular y capacidad limitada de concentrar solutos (riesgo de deshidratación hipernatrémica).</li>
+                <li><strong>Inmadurez gastrointestinal e inmune:</strong> mayor permeabilidad intestinal ("intestino poroso") y baja IgA secretora.</li>
+                <li><strong>Riesgo de aspiración:</strong> reflejo de extrusión presente y pobre control cefálico/troncal.</li>
+                <li><strong>Desplazamiento lácteo:</strong> disminuye la succión y producción de leche materna.</li>
+              </ul>
+            </div>
+            <div class="callout callout-amber">
+              <strong style="color:var(--amber);">¿Por qué NO retrasar después de los 6 meses?</strong>
+              <ul class="clinical-list" style="margin-top:0.45rem;">
+                <li><strong>Agotamiento de hierro y zinc:</strong> las reservas hepáticas fetales se agotan alrededor del 6° mes; la leche materna sola ya no cubre el requerimiento de hierro.</li>
+                <li><strong>Ventana crítica de texturas:</strong> retrasar texturas grumosas más allá de los 9–10 meses aumenta el riesgo de rechazo alimentario y selectividad.</li>
+                <li><strong>Tolerancia inmunológica:</strong> retrasar alérgenos aumenta (no disminuye) el riesgo de alergia alimentaria.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparador de Métodos de Alimentación + SVG de Cortes Seguros -->
+        <div class="card">
+          <h3 class="card-title">Métodos de Alimentación Complementaria y Cortes Seguros</h3>
+          <div class="pill-row" id="method-tabs">
+            <button type="button" class="pill-btn active" onclick="renderMethod('tradicional', this)">Tradicional (Papillas / Cuchara)</button>
+            <button type="button" class="pill-btn" onclick="renderMethod('blw', this)">BLW (Baby-Led Weaning)</button>
+            <button type="button" class="pill-btn" onclick="renderMethod('bliss', this)">BLISS / Enfoque Mixto</button>
+          </div>
+          <div class="grid-2" style="align-items:start;">
+            <div id="method-detail" class="card-dark"></div>
+            <div class="svg-box">
+              <!-- SVG: Cortes Seguros vs Peligrosos + Prueba del Aplastamiento -->
+              <svg viewBox="0 0 420 220" aria-label="Guía visual de cortes seguros y prueba del aplastamiento">
+                <rect width="420" height="220" rx="12" fill="#0b0f17"/>
+                <text x="16" y="24" fill="#34d399" font-size="12" font-weight="800">✓ CORTE SEGURO (6-8m)</text>
+                <text x="225" y="24" fill="#f87171" font-size="12" font-weight="800">✕ PELIGROSO (Atragantamiento)</text>
+
+                <!-- Bastón tamaño dedo adulto -->
+                <rect x="24" y="42" width="150" height="32" rx="14" fill="#fbbf24" opacity="0.25" stroke="#34d399" stroke-width="2"/>
+                <rect x="40" y="49" width="118" height="18" rx="8" fill="#fbbf24"/>
+                <text x="99" y="90" text-anchor="middle" fill="#cbd5e1" font-size="10">Bastón blando (largo = dedo adulto)</text>
+                <text x="99" y="103" text-anchor="middle" fill="#94a3b8" font-size="9">El bebé lo agarra con el puño completo</text>
+
+                <!-- Rodaja redonda peligrosa -->
+                <circle cx="270" cy="58" r="18" fill="#f87171" opacity="0.85" stroke="#ffffff" stroke-width="1.5"/>
+                <circle cx="330" cy="58" r="14" fill="#a78bfa" opacity="0.85" stroke="#ffffff" stroke-width="1.5"/>
+                <line x1="245" y1="40" x2="355" y2="76" stroke="#ef4444" stroke-width="3"/>
+                <text x="305" y="90" text-anchor="middle" fill="#fca5a5" font-size="10">Monedas / Esferas (uva, salchicha)</text>
+                <text x="305" y="103" text-anchor="middle" fill="#94a3b8" font-size="9">Diámetro exacto de la tráquea infantil</text>
+
+                <!-- Separador -->
+                <line x1="16" y1="122" x2="404" y2="122" stroke="#243044" stroke-dasharray="4 4"/>
+
+                <!-- Prueba del aplastamiento -->
+                <text x="16" y="144" fill="#38bdf8" font-size="12" font-weight="800">PRUEBA DEL APLASTAMIENTO (Regla de Oro de Textura)</text>
+                <ellipse cx="75" cy="176" rx="28" ry="12" fill="#f6d5b0" stroke="#94a3b8" stroke-width="1.5"/>
+                <ellipse cx="75" cy="198" rx="28" ry="12" fill="#f6d5b0" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="58" y="182" width="34" height="10" rx="5" fill="#34d399"/>
+                <text x="122" y="175" fill="#f1f5f9" font-size="11" font-weight="700">Si se aplasta fácilmente entre tu pulgar e índice,</text>
+                <text x="122" y="191" fill="#cbd5e1" font-size="10.5">las encías del bebé pueden triturarlo con seguridad.</text>
+                <text x="122" y="206" fill="#fbbf24" font-size="9.5">Aplica para zanahoria/manzana cocida, aguacate, carne deshebrada.</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diferenciador Visual: Reflejo Nauseoso vs Atragantamiento Real -->
+        <div class="card">
+          <h3 class="card-title">Diferenciador Clínico Vital: Reflejo Nauseoso (Arcada) vs. Atragantamiento Real</h3>
+          <div class="grid-2" style="margin-top:0.75rem;">
+            <div class="callout callout-emerald">
+              <div class="badge badge-emerald" style="margin-bottom:0.5rem;">Reflejo Nauseoso (Normal y Protector)</div>
+              <ul class="clinical-list">
+                <li><strong>Sonido:</strong> RUIDOSO (tose, hace arcadas, llora o emite sonidos).</li>
+                <li><strong>Color:</strong> Cara rosada o ligeramente enrojecida por el esfuerzo.</li>
+                <li><strong>Mecánica:</strong> Empuja la lengua hacia afuera para expulsar el alimento de la parte anterior de la boca.</li>
+                <li><strong>Conducta:</strong> <strong>NO meter los dedos a la boca</strong> (riesgo de empujar el alimento), mantener la calma y dejar que el bebé lo resuelva.</li>
+              </ul>
+            </div>
+            <div class="callout callout-coral">
+              <div class="badge badge-coral" style="margin-bottom:0.5rem;">Atragantamiento Real (Urgencia Vital)</div>
+              <ul class="clinical-list">
+                <li><strong>Sonido:</strong> <strong>SILENCIOSO</strong> (no puede toser, no llora ni emite sonidos; tos inefectiva).</li>
+                <li><strong>Color:</strong> Cianosis (labios/cara azulados o pálidos) y expresión de pánico o flacidez.</li>
+                <li><strong>Mecánica:</strong> Obstrucción completa de la vía aérea (tráquea/laringe).</li>
+                <li><strong>Conducta:</strong> Activar emergencias e iniciar de inmediato <strong>5 golpes interescapulares + 5 compresiones torácicas</strong> en lactantes (&lt;1 año).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 2: CRONOGRAMA INTERACTIVO MES A MES (6 A 24 MESES)         -->
+      <!-- ================================================================= -->
+      <section id="mod-2" class="module-panel">
+        <div class="card">
+          <div class="section-kicker">Módulo 2 • Progresión de Texturas y Alimentos</div>
+          <h2 class="section-title">Cronograma Interactivo Mes a Mes (6 a 24 Meses)</h2>
+          <p class="muted" style="margin-bottom:1rem;">Selecciona una etapa para ver texturas, frecuencias, cantidades, hidratación y menús mexicanos accesibles:</p>
+          <div class="pill-row" id="stage-tabs">
+            <button type="button" class="pill-btn active" onclick="renderStage('6-7', this)">6 – 7 Meses</button>
+            <button type="button" class="pill-btn" onclick="renderStage('7-8', this)">7 – 8 Meses</button>
+            <button type="button" class="pill-btn" onclick="renderStage('9-11', this)">9 – 11 Meses</button>
+            <button type="button" class="pill-btn" onclick="renderStage('12-24', this)">12 – 24 Meses</button>
+          </div>
+          <div id="stage-content"></div>
+        </div>
+
+        <!-- Buscador / Semáforo Interactivo de Alimentos (36+ Alimentos) -->
+        <div class="card">
+          <div class="section-kicker">Herramienta de Consulta Rápida</div>
+          <h3 class="card-title">Buscador y Semáforo Interactivo de Alimentos (36 Alimentos)</h3>
+          <input type="text" id="food-search" class="search-input" placeholder="Buscar alimento (ej. huevo, aguacate, miel, frijol, fresa, pescado, yogur)..." oninput="renderFoodLibrary()" />
+          <div class="pill-row" id="food-cat-pills"></div>
+          <div id="food-grid" class="food-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 3: ALÉRGENOS Y VENTANA INMUNOLÓGICA                        -->
+      <!-- ================================================================= -->
+      <section id="mod-3" class="module-panel">
+        <div class="card">
+          <div class="section-kicker">Módulo 3 • Evidencia LEAP / EAT / ESPGHAN / AAP</div>
+          <h2 class="section-title">Alérgenos Mayores y Ventana de Tolerancia Inmunológica</h2>
+          <div class="callout callout-violet" style="margin-top:0.75rem;">
+            <strong>Cambio de Paradigma Basado en Evidencia:</strong> Retrasar la introducción de alimentos alergénicos <strong>NO previene alergias</strong>; al contrario, los estudios LEAP y EAT demostraron que la introducción oportuna a partir de los <strong>6 meses</strong> induce tolerancia oral. Regla práctica: introducir <strong>1 alérgeno nuevo a la vez</strong>, por la mañana o mediodía, observar <strong>2 a 3 días</strong> y, si se tolera, <strong>mantenerlo regularmente (2–3 veces/semana)</strong> en la dieta.
+          </div>
+        </div>
+
+        <!-- Matriz Interactiva de los 9 Alérgenos Mayores -->
+        <div class="card">
+          <h3 class="card-title">Matriz Interactiva: Los 9 Alérgenos Mayores</h3>
+          <p class="muted" style="margin-bottom:0.85rem;">Haz clic en cada alérgeno para consultar su forma segura de introducción y qué evitar:</p>
+          <div class="pill-row" id="allergen-pills"></div>
+          <div id="allergen-detail" class="card-dark"></div>
+        </div>
+
+        <!-- Semáforo Clínico de Reacciones Alérgicas + FPIES -->
+        <div class="card">
+          <h3 class="card-title">Semáforo Clínico de Reacciones Alérgicas y FPIES</h3>
+          <div class="grid-3" style="margin-top:0.75rem;">
+            <div class="callout callout-amber">
+              <div class="badge badge-amber" style="margin-bottom:0.45rem;">Reacción Leve / Moderada</div>
+              <ul class="clinical-list">
+                <li>Urticaria (ronchas), eritema perioral o generalizado, prurito.</li>
+                <li>Vómito aislado o rinorrea/estornudos leves (minutos a 2 h post-ingesta).</li>
+                <li><strong>Acción:</strong> Suspender el alimento, documentar (foto) y valoración pediátrica/alergológica. (Nota: el eritema perioral por ácidos como jitomate/fresa suele ser dermatitis de contacto irritativa, no alergia IgE).</li>
+              </ul>
+            </div>
+            <div class="callout callout-coral">
+              <div class="badge badge-coral" style="margin-bottom:0.45rem;">Anafilaxia (Urgencia Vital)</div>
+              <ul class="clinical-list">
+                <li><strong>Compromiso respiratorio:</strong> tos persistente, sibilancias, estridor, disfonía, tiraje.</li>
+                <li><strong>Angioedema:</strong> inflamación de labios, lengua o párpados.</li>
+                <li><strong>Sistémico:</strong> palidez, hipotonía, letargo, vómitos repetidos.</li>
+                <li><strong>Acción:</strong> <strong>Adrenalina IM inmediata</strong> (cara anterolateral del muslo, 0.01 mg/kg) y acudir a urgencias.</li>
+              </ul>
+            </div>
+            <div class="callout callout-cyan">
+              <div class="badge badge-cyan" style="margin-bottom:0.45rem;">FPIES (No Mediada por IgE)</div>
+              <ul class="clinical-list">
+                <li><strong>Síndrome de Enterocolitis Inducida por Proteínas Alimentarias.</strong></li>
+                <li>Vómitos profusos y repetitivos de inicio <strong>tardío (1 a 4 horas post-ingesta)</strong>, SIN urticaria ni sibilancias.</li>
+                <li>Puede progresar a palidez, letargo y deshidratación severa. Desencadenantes clásicos: leche, soya, avena, arroz y huevo.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 4: QUÉ EVITAR (ALIMENTOS PROHIBIDOS Y RIESGOS)             -->
+      <!-- ================================================================= -->
+      <section id="mod-4" class="module-panel">
+        <div class="card">
+          <div class="section-kicker">Módulo 4 • Seguridad Alimentaria y Fisiopatología</div>
+          <h2 class="section-title">Qué Evitar: Alimentos Prohibidos y el "Por Qué Médico"</h2>
+          <div class="pill-row" id="avoid-tabs" style="margin-top:0.85rem;">
+            <button type="button" class="pill-btn active" onclick="renderAvoid('lt1', this)">Prohibidos &lt; 1 Año</button>
+            <button type="button" class="pill-btn" onclick="renderAvoid('lt2', this)">Prohibidos &lt; 2 Años</button>
+            <button type="button" class="pill-btn" onclick="renderAvoid('toxinas', this)">Contaminación / Toxinas</button>
+            <button type="button" class="pill-btn" onclick="renderAvoid('choke', this)">Alto Riesgo Atragantamiento (&lt;4–5a)</button>
+          </div>
+          <div id="avoid-content"></div>
+        </div>
+
+        <!-- Diagrama SVG: Cortes Seguros vs Peligrosos para Frutas/Alimentos Redondos -->
+        <div class="card">
+          <h3 class="card-title">Diagrama Visual: Cómo Modificar Alimentos de Alto Riesgo de Atragantamiento</h3>
+          <div class="svg-box" style="margin-top:0.75rem;">
+            <svg viewBox="0 0 460 150" aria-label="Modificación de uvas, salchichas y zanahoria">
+              <rect width="460" height="150" rx="12" fill="#0b0f17"/>
+              <!-- Uva -->
+              <text x="75" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">UVAS / TOMATE CHERRY</text>
+              <circle cx="48" cy="64" r="15" fill="#a78bfa" stroke="#f87171" stroke-width="2"/>
+              <line x1="34" y1="50" x2="62" y2="78" stroke="#f87171" stroke-width="2.5"/>
+              <text x="48" y="95" text-anchor="middle" fill="#f87171" font-size="9">✕ Entera</text>
+              <path d="M 96 52 A 12 14 0 0 1 108 64 L 96 64 Z" fill="#a78bfa" stroke="#34d399" stroke-width="1.5"/>
+              <path d="M 112 52 A 12 14 0 0 1 124 64 L 112 64 Z" fill="#a78bfa" stroke="#34d399" stroke-width="1.5"/>
+              <text x="108" y="95" text-anchor="middle" fill="#34d399" font-size="9">✓ En 4 longitudinal</text>
+
+              <!-- Manzana / Zanahoria -->
+              <line x1="158" y1="18" x2="158" y2="132" stroke="#243044"/>
+              <text x="230" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">MANZANA / ZANAHORIA</text>
+              <rect x="180" y="52" width="38" height="24" rx="4" fill="#fb923c" stroke="#f87171" stroke-width="2"/>
+              <text x="199" y="95" text-anchor="middle" fill="#f87171" font-size="9">✕ Cruda dura</text>
+              <path d="M 244 68 Q 262 50 280 68 Z" fill="#fb923c" opacity="0.85" stroke="#34d399" stroke-width="1.5"/>
+              <text x="262" y="95" text-anchor="middle" fill="#34d399" font-size="9">✓ Cocida o rallada</text>
+
+              <!-- Frutos secos / Crema cacahuate -->
+              <line x1="306" y1="18" x2="306" y2="132" stroke="#243044"/>
+              <text x="383" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">NUECES / CACAHUATE</text>
+              <ellipse cx="348" cy="64" rx="12" ry="8" fill="#d97706" stroke="#f87171" stroke-width="2"/>
+              <text x="348" y="95" text-anchor="middle" fill="#f87171" font-size="9">✕ Entero / espeso</text>
+              <circle cx="410" cy="64" r="14" fill="#fbbf24" opacity="0.35" stroke="#34d399" stroke-width="1.5"/>
+              <circle cx="406" cy="61" r="2" fill="#fbbf24"/><circle cx="414" cy="66" r="2" fill="#fbbf24"/><circle cx="410" cy="69" r="2" fill="#fbbf24"/>
+              <text x="410" y="95" text-anchor="middle" fill="#34d399" font-size="9">✓ Molido o diluido</text>
+
+              <text x="230" y="132" text-anchor="middle" fill="#94a3b8" font-size="10">Palomitas de maíz, caramelos duros y gomitas: EVITAR estrictamente en menores de 4–5 años.</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 5: TODO TIPO DE PACIENTES (6 ESCENARIOS ESPECIALES)        -->
+      <!-- ================================================================= -->
+      <section id="mod-5" class="module-panel">
+        <div class="card">
+          <div class="section-kicker">Módulo 5 • Individualización Clínica</div>
+          <h2 class="section-title">Alimentación Complementaria en Todo Tipo de Pacientes</h2>
+          <p class="muted" style="margin-bottom:0.9rem;">Selecciona un perfil clínico pediátrico para revisar su plan nutricional, suplementación y precauciones:</p>
+          <div class="pill-row" id="patient-pills"></div>
+          <div id="patient-detail"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 6: SALUD BUCODENTAL Y LAVADO DE DIENTES EN LACTANTES       -->
+      <!-- ================================================================= -->
+      <section id="mod-6" class="module-panel">
+        <div class="card">
+          <div class="section-kicker">Módulo 6 • Odontopediatría Preventiva</div>
+          <h2 class="section-title">Salud Bucodental y Lavado de Dientes en Lactantes</h2>
+          <div class="grid-2" style="margin-top:0.85rem; align-items:start;">
+            <div class="card-dark">
+              <h3 class="card-title">Cronología del Cepillado</h3>
+              <ul class="clinical-list">
+                <li><strong>0 – 6 meses (antes del primer diente):</strong> la limpieza de encías con gasa NO es obligatoria si solo toma leche; la prioridad es crear el hábito y evitar azúcares.</li>
+                <li><strong>Desde la erupción del 1er diente (~6 meses):</strong> inicio <strong>OBLIGATORIO</strong> del cepillado dental.</li>
+                <li><strong>Frecuencia:</strong> 2 veces al día (indispensable <strong>antes de dormir</strong>).</li>
+                <li><strong>Pasta dental:</strong> SIEMPRE con <strong>flúor entre 1000 y 1450 ppm</strong>. Las pastas sin flúor o con &lt;1000 ppm NO previenen caries.</li>
+                <li><strong>Técnica:</strong> cepillo infantil de cabezal pequeño y cerdas ultrasuaves; aplicar técnica de <em>levantamiento del labio superior</em> para limpiar cara vestibular de incisivos superiores.</li>
+                <li><strong>Regla de oro post-cepillado:</strong> <strong>NO enjuagar con agua abundante</strong> (solo retirar el exceso con una gasa o escupir cuando sepa) para preservar el efecto tópico remineralizador del flúor.</li>
+              </ul>
+            </div>
+
+            <div class="svg-box">
+              <!-- SVG: Comparador de Dosis de Pasta Dental con Flúor -->
+              <svg viewBox="0 0 380 230" aria-label="Dosis de pasta dental con flúor por edad">
+                <rect width="380" height="230" rx="12" fill="#0b0f17"/>
+                <text x="190" y="24" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">DOSIS DE PASTA CON FLÚOR (1000 – 1450 ppm)</text>
+
+                <!-- Cepillo 1: 6m a 3 años -->
+                <text x="95" y="54" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">6 meses a 3 años</text>
+                <rect x="35" y="102" width="120" height="16" rx="8" fill="#38bdf8"/>
+                <rect x="45" y="80" width="44" height="22" rx="4" fill="#cbd5e1"/>
+                <!-- Grano de arroz -->
+                <ellipse cx="67" cy="77" rx="6" ry="3" fill="#34d399" stroke="#ffffff" stroke-width="1"/>
+                <text x="95" y="140" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">Grano de Arroz (0.1 g)</text>
+                <text x="95" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">Apenas un "raspadito" seguro</text>
+                <text x="95" y="168" text-anchor="middle" fill="#94a3b8" font-size="9.5">aunque el bebé la trague</text>
+
+                <line x1="190" y1="45" x2="190" y2="180" stroke="#243044" stroke-dasharray="4 4"/>
+
+                <!-- Cepillo 2: >= 3 años -->
+                <text x="285" y="54" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="700">≥ 3 años</text>
+                <rect x="225" y="102" width="120" height="16" rx="8" fill="#a78bfa"/>
+                <rect x="235" y="80" width="44" height="22" rx="4" fill="#cbd5e1"/>
+                <!-- Chícharo -->
+                <circle cx="257" cy="74" r="7.5" fill="#34d399" stroke="#ffffff" stroke-width="1"/>
+                <text x="285" y="140" text-anchor="middle" fill="#34d399" font-size="11" font-weight="800">Tamaño Chícharo (0.25 g)</text>
+                <text x="285" y="155" text-anchor="middle" fill="#94a3b8" font-size="9.5">Escupir el exceso sin enjuagar</text>
+                <text x="285" y="168" text-anchor="middle" fill="#94a3b8" font-size="9.5">Supervisión adulta hasta los 8 años</text>
+
+                <rect x="18" y="190" width="344" height="28" rx="8" fill="rgba(248,113,113,0.14)" stroke="rgba(248,113,113,0.4)"/>
+                <text x="190" y="208" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">⚠ Pastas SIN flúor o &lt;1000 ppm NO tienen efecto anticaries comprobado</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Prevención de Caries de la Infancia Temprana y Transición a Vaso</h3>
+          <div class="grid-3" style="margin-top:0.75rem;">
+            <div class="card-dark">
+              <div class="badge badge-coral" style="margin-bottom:0.45rem;">Evitar Biberón Nocturno</div>
+              <p class="muted">Nunca dejar dormir al lactante con biberón de leche, fórmula o jugo: el estancamiento nocturno con menor flujo salival desencadena caries rampante en incisivos superiores.</p>
+            </div>
+            <div class="card-dark">
+              <div class="badge badge-amber" style="margin-bottom:0.45rem;">Transmisión de S. mutans</div>
+              <p class="muted">Evitar soplar la comida, limpiar el chupón con la boca del adulto o probar con la misma cuchara si el cuidador presenta caries activa.</p>
+            </div>
+            <div class="card-dark">
+              <div class="badge badge-emerald" style="margin-bottom:0.45rem;">Vaso Abierto y Odontopediatra</div>
+              <p class="muted">Introducir vaso abierto o con popote desde los 6 meses; retirar el biberón entre los <strong>12 y 18 meses</strong>. Primera consulta con odontopediatra al salir el 1er diente o antes del 1er año.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- MÓDULO 7: TIPS MÉDICOS, PERLAS CLÍNICAS Y SEÑALES DE ALARMA       -->
+      <!-- ================================================================= -->
+      <section id="mod-7" class="module-panel">
+        <div class="card">
+          <div class="section-kicker">Módulo 7 • Consulta de Niño Sano</div>
+          <h2 class="section-title">Tips Médicos, Alimentación Perceptiva y Banderas Rojas</h2>
+          <div class="callout callout-emerald" style="margin-top:0.75rem;">
+            <strong>Regla de Oro — División de Responsabilidades (Ellyn Satter):</strong><br/>
+            • <strong>Padres / Cuidadores deciden:</strong> <em>QUÉ</em> alimentos nutritivos se ofrecen, <em>CUÁNDO</em> (horarios) y <em>DÓNDE</em> (ambiente tranquilo, sin pantallas).<br/>
+            • <strong>El bebé decide:</strong> <em>SI</em> come y <em>CUÁNTO</em> come (respetando su autorregulación innata de hambre-saciedad).
+          </div>
+        </div>
+
+        <!-- Señales de Hambre vs Saciedad -->
+        <div class="card">
+          <h3 class="card-title">Alimentación Perceptiva: Señales de Hambre vs. Saciedad</h3>
+          <div class="table-wrap" style="margin-top:0.6rem;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Señales de Hambre</th>
+                  <th>Señales de Saciedad (¡Respetar y Detener!)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Abre la boca con entusiasmo al ver la cuchara o el alimento.</td>
+                  <td>Gira la cabeza, cierra la boca con firmeza o empuja la cuchara.</td>
+                </tr>
+                <tr>
+                  <td>Se inclina hacia adelante, señala o alcanza la comida.</td>
+                  <td>Se distrae fácilmente, juega o arroja la comida repetidamente.</td>
+                </tr>
+                <tr>
+                  <td>Se emociona al sentarse en la silla alta.</td>
+                  <td>Escupe el alimento, se inclina hacia atrás o muestra incomodidad/llanto.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Neofobia, Hidratación, Suplementación e Higiene -->
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Neofobia Fisiológica e Hidratación</h3>
+            <ul class="clinical-list">
+              <li><strong>Neofobia normal:</strong> rechazar un alimento nuevo es evolutivamente esperado; se requieren <strong>10 a 15 exposiciones repetidas</strong> en distintas preparaciones, sin presión, sin premios, sin castigos y <strong>sin pantallas</strong>.</li>
+              <li><strong>Agua natural 6–12 meses:</strong> <strong>120 a 240 mL/día</strong> (4–8 oz) repartidos con las comidas.</li>
+              <li><strong>Agua natural 12–24 meses:</strong> <strong>240 a 960 mL/día</strong> (1–4 tazas/día).</li>
+              <li><strong>Vaso ideal:</strong> preferir vaso abierto o con popote flexible sobre vasos entrenadores con boquilla dura antiderrames (estos últimos favorecen deglución atípica y maloclusión).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Suplementación Clave e Higiene Segura</h3>
+            <ul class="clinical-list">
+              <li><strong>Vitamina D:</strong> 400 UI/día en todos los lactantes con LME (o fórmula &lt;1 L/día) durante el primer año (AAP).</li>
+              <li><strong>Hierro:</strong> 1 mg/kg/día desde los 4 meses en LME hasta establecer ingesta sólida adecuada de hierro (AAP), o según perfil de riesgo/GPC México.</li>
+              <li><strong>Higiene y cadena de frío:</strong> lavado de manos riguroso, separar tablas de crudos/cocidos, refrigerar sobrantes (&lt;4 °C) máx. 48 h, descongelar en refrigeración (nunca a temperatura ambiente) y no recalentar más de una vez.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Banderas Rojas -->
+        <div class="card">
+          <div class="callout callout-coral">
+            <h3 class="card-title" style="color:var(--coral);">Banderas Rojas en Consulta de Niño Sano (Cuándo Estudiar o Referir)</h3>
+            <div class="grid-2" style="margin-top:0.5rem;">
+              <ul class="clinical-list">
+                <li>Estancamiento ponderal o caída de ≥2 carriles de percentiles en peso/talla.</li>
+                <li>Disfagia, tos persistente, voz húmeda o atragantamientos frecuentes al deglutir.</li>
+                <li>Vómitos incoercibles, en proyectil o con contenido biliar/hemático.</li>
+              </ul>
+              <ul class="clinical-list">
+                <li>Diarrea crónica, distensión abdominal marcada o sangre/moco persistente en heces.</li>
+                <li>Rechazo absoluto a cualquier textura grumosa o sólida en mayores de 10–12 meses.</li>
+                <li>Palidez mucocutánea, irritabilidad o fatiga sugestivas de anemia ferropénica.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>Guía Maestra de Ablactación y Alimentación Complementaria en Pediatría • OMS • ESPGHAN • AAP • NOM-043-SSA2-2012</div>
+      <div>Material estrictamente académico para estudiantes de medicina y médicos en formación.</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT PURO (Interactividad de los 7 Módulos)                     -->
+  <!-- ===================================================================== -->
+  <script>
+    /* --- NAVEGACIÓN PRINCIPAL --- */
+    function switchTab(targetId) {
+      document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+      document.querySelector(`.nav-tab[data-target="${targetId}"]`).classList.add('active');
+    }
+
+    /* --- MÓDULO 1: CHECKLIST DE MADUREZ --- */
+    const maturityItems = [
+      { id: 0, title: 'Edad ≥ 6 meses', desc: 'Cronológica en recién nacidos a término (o edad corregida en prematuros).' },
+      { id: 1, title: 'Sedestación estable y control cefálico', desc: 'Se mantiene sentado con mínimo apoyo y sostiene firmemente la cabeza.' },
+      { id: 2, title: 'Desaparición del reflejo de extrusión', desc: 'Ya no empuja automáticamente todo hacia afuera con la lengua.' },
+      { id: 3, title: 'Coordinación ojo–mano–boca', desc: 'Alcanza objetos/alimentos y los lleva con precisión a la boca.' },
+      { id: 4, title: 'Interés activo por los alimentos', desc: 'Observa comer a la familia, abre la boca y busca probar.' }
+    ];
+    const checkedMaturity = new Set([0, 1, 2, 3, 4]);
+
+    function renderMaturityChecklist() {
+      const box = document.getElementById('maturity-checklist');
+      box.innerHTML = maturityItems.map(item => {
+        const isChecked = checkedMaturity.has(item.id);
+        return `
+          <div class="check-item ${isChecked ? 'checked' : ''}" onclick="toggleMaturity(${item.id})">
+            <span class="check-box">${isChecked ? '✓' : ''}</span>
+            <div>
+              <div style="font-weight:700; font-size:0.9rem; color:#fff;">${item.id + 1}. ${item.title}</div>
+              <div class="muted" style="font-size:0.8rem;">${item.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const res = document.getElementById('maturity-result');
+      if (checkedMaturity.size === 5) {
+        res.className = 'callout callout-emerald';
+        res.innerHTML = '<strong>✓ Lactante LISTO (5/5 criterios):</strong> Cumple madurez neuromotora, digestiva e inmunológica para iniciar alimentación complementaria segura.';
+      } else {
+        res.className = 'callout callout-amber';
+        res.innerHTML = `<strong>⏳ Aún NO listo (${checkedMaturity.size}/5 criterios):</strong> Continuar con leche materna o fórmula exclusiva y reevaluar en 1–2 semanas. Nunca forzar si falta control cefálico/troncal.`;
+      }
+    }
+    function toggleMaturity(id) {
+      if (checkedMaturity.has(id)) checkedMaturity.delete(id);
+      else checkedMaturity.add(id);
+      renderMaturityChecklist();
+    }
+
+    /* --- MÓDULO 1: COMPARADOR DE MÉTODOS --- */
+    const methodsData = {
+      tradicional: {
+        title: 'Método Tradicional (Papillas y Cuchara)',
+        pros: ['Fácil cuantificación de ingesta y alta densidad de hierro en purés.', 'Menor percepción de ansiedad parental al inicio.'],
+        cautions: ['Progresar texturas RÁPIDO (grumos/machacados a los 7–8m) para evitar retraso masticatorio.', 'Respetar señales de saciedad: nunca forzar a "terminar el plato".']
+      },
+      blw: {
+        title: 'BLW (Baby-Led Weaning — Autorregulado)',
+        pros: ['Fomenta motricidad fina, masticación temprana, autonomía y autorregulación.', 'Integración inmediata a la comida familiar (sin sal ni azúcar).'],
+        cautions: ['Exige estricta vigilancia de cortes seguros y textura blanda (prueba del aplastamiento).', 'Vigilar aporte suficiente de hierro y calorías en cada comida.']
+      },
+      bliss: {
+        title: 'BLISS / Enfoque Mixto (Recomendado en Práctica Clínica)',
+        pros: ['Combina alimentos blandos en bastones + cucharas precargadas con purés ricos en hierro/calorías.', 'En cada comida incluye: 1 alimento rico en hierro + 1 energético + 1 fruta/verdura.'],
+        cautions: ['Mantener siempre postura 90° en silla alta y supervisión adulta constante.']
+      }
+    };
+    function renderMethod(key, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll('#method-tabs .pill-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      const m = methodsData[key];
+      document.getElementById('method-detail').innerHTML = `
+        <h4 class="card-title" style="color:var(--cyan);">${m.title}</h4>
+        <div style="margin-bottom:0.65rem;"><strong style="color:var(--emerald); font-size:0.82rem;">VENTAJAS:</strong>
+          <ul class="clinical-list" style="margin-top:0.3rem;">${m.pros.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+        <div><strong style="color:var(--amber); font-size:0.82rem;">PRECAUCIONES CLÍNICAS:</strong>
+          <ul class="clinical-list" style="margin-top:0.3rem;">${m.cautions.map(c => `<li>${c}</li>`).join('')}</ul>
+        </div>
+      `;
+    }
+
+    /* --- MÓDULO 2: CRONOGRAMA MES A MES --- */
+    const stagesData = {
+      '6-7': {
+        label: '6 a 7 Meses (Inicio)',
+        texture: 'Purés espesos, machacados con tenedor o bastones muy blandos (prueba del aplastamiento). Nunca líquidos ni en biberón.',
+        freq: '1 a 2 comidas al día',
+        amount: '2 a 3 cucharadas por comida (progresando según apetito)',
+        milkWater: 'Leche materna a libre demanda o fórmula (700–900 mL/día) PRIMERO o separada. Agua natural: 120–180 mL/día en vaso abierto.',
+        groups: 'Énfasis en HIERRO desde el día 1 (carne roja, pollo, hígado bien cocido, huevo completo bien cocido, frijol/lenteja) + Vitamina C (fresa, mango, pimiento) + verduras, cereales integrales y grasas saludables (aguacate, aceite de oliva).',
+        menus: [
+          'Desayuno: Avena cocida en agua/leche materna con plátano machacado y crema de cacahuate diluida.',
+          'Comida: Papilla espesa de pollo deshebrado con chayote, calabacita y puré de aguacate.'
+        ],
+        svgDesc: 'Puré espeso / Machacado fino'
+      },
+      '7-8': {
+        label: '7 a 8 Meses (Transición a Grumosos)',
+        texture: 'Machacados con grumos suaves, carne finamente deshebrada, alimentos blandos en tiras.',
+        freq: '2 a 3 comidas al día',
+        amount: '3 a 5 cucharadas (¼ a ½ taza) por comida',
+        milkWater: 'Leche materna/fórmula sigue siendo el pilar (650–800 mL/día). Agua natural: 120–240 mL/día.',
+        groups: 'Todos los grupos variados diariamente: proteínas animales/vegetales, cereales, frutas, verduras, grasas saludables y alérgenos mayores ya en rotación.',
+        menus: [
+          'Desayuno: Huevo revuelto bien cocido con espinaca picada (pequeña porción) y papaya en tiras.',
+          'Comida: Frijoles machacados con caldo natural, tortilla remojada en tiras y carne molida de res suave.',
+          'Cena: Puré de camote con aceite de oliva y pera cocida.'
+        ],
+        svgDesc: 'Grumos suaves / Deshebrado'
+      },
+      '9-11': {
+        label: '9 a 11 Meses (Pinza Fina y Picados)',
+        texture: 'Picado fino, trozos pequeños blandos (tamaño garbanzo) para practicar pinza fina (índice–pulgar).',
+        freq: '3 comidas principales + 1 colación opcional',
+        amount: '½ taza por comida',
+        milkWater: 'Leche materna/fórmula ~500–700 mL/día. Agua natural: 180–240 mL/día en vaso abierto o popote.',
+        groups: 'Dieta casi idéntica a la familiar (sin sal, sin azúcar, sin miel). Incorporar derivados lácteos (yogur natural sin azúcar, queso fresco pasteurizado sin sal).',
+        menus: [
+          'Desayuno: Hotcake casero de avena y plátano en cuadritos + fresas en cuartos + yogur natural sin azúcar.',
+          'Comida: Pescado blanco sin espinas desmenuzado, arroz cocido, brócoli suave y aguacate.',
+          'Cena: Quesadilla de tortilla de maíz con queso panela bajo en sodio y frijoles refritos caseros.'
+        ],
+        svgDesc: 'Picado fino (Pinza fina)'
+      },
+      '12-24': {
+        label: '12 a 24 Meses (Integración Familiar)',
+        texture: 'Trozos familiares (manteniendo cortes seguros para uvas/tomates cherry y evitando alimentos duros redondos).',
+        freq: '3 comidas principales + 2 colaciones nutritivas',
+        amount: '¾ a 1 taza por comida (respetar fluctuaciones normales del apetito)',
+        milkWater: 'Leche materna continuada (OMS hasta ≥2 años) o leche entera de vaca pasteurizada (máx. 350–480 mL/día para no desplazar hierro). Agua: 240–960 mL/día.',
+        groups: 'Integración completa a la dieta familiar saludable. Se permite miel >12 meses; mantener CERO azúcares añadidos y CERO jugos hasta los 2 años.',
+        menus: [
+          'Desayuno: Huevo a la mexicana con tortilla de maíz y rebanadas de mango.',
+          'Colación: Yogur natural con chía hidratada y plátano.',
+          'Comida: Caldo de res deshebrado con verduras (zanahoria cocida, calabaza, papa) y aguacate.',
+          'Cena: Lentejas guisadas con arroz y pan integral con crema de almendra.'
+        ],
+        svgDesc: 'Trozos familiares seguros'
+      }
+    };
+
+    function renderStage(key, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll('#stage-tabs .pill-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      const s = stagesData[key];
+      const plateGraphic = key === '6-7'
+        ? `<circle cx="90" cy="60" r="34" fill="#fbbf24" opacity="0.85"/><circle cx="90" cy="60" r="22" fill="#f59e0b" opacity="0.7"/>`
+        : key === '7-8'
+        ? `<circle cx="90" cy="60" r="34" fill="#34d399" opacity="0.3"/><circle cx="78" cy="54" r="7" fill="#34d399"/><circle cx="96" cy="50" r="8" fill="#fbbf24"/><circle cx="92" cy="68" r="7" fill="#f87171"/><circle cx="76" cy="68" r="6" fill="#38bdf8"/>`
+        : key === '9-11'
+        ? `<rect x="66" y="42" width="12" height="12" rx="3" fill="#fbbf24"/><rect x="84" y="40" width="12" height="12" rx="3" fill="#34d399"/><rect x="102" y="44" width="12" height="12" rx="3" fill="#f87171"/><rect x="72" y="60" width="12" height="12" rx="3" fill="#38bdf8"/><rect x="92" y="62" width="12" height="12" rx="3" fill="#a78bfa"/>`
+        : `<path d="M 90 60 L 90 24 A 36 36 0 0 1 126 60 Z" fill="#34d399" opacity="0.8"/><path d="M 90 60 L 126 60 A 36 36 0 0 1 90 96 Z" fill="#fbbf24" opacity="0.8"/><path d="M 90 60 L 90 96 A 36 36 0 0 1 54 60 Z" fill="#f87171" opacity="0.8"/><path d="M 90 60 L 54 60 A 36 36 0 0 1 90 24 Z" fill="#38bdf8" opacity="0.8"/>`;
+
+      document.getElementById('stage-content').innerHTML = `
+        <div class="grid-2" style="align-items:start;">
+          <div class="card-dark">
+            <div class="badge badge-cyan" style="margin-bottom:0.5rem;">${s.label}</div>
+            <ul class="clinical-list">
+              <li><strong>Textura:</strong> ${s.texture}</li>
+              <li><strong>Frecuencia:</strong> ${s.freq}</li>
+              <li><strong>Cantidad aprox.:</strong> ${s.amount}</li>
+              <li><strong>Leche y Agua:</strong> ${s.milkWater}</li>
+              <li><strong>Grupos clave:</strong> ${s.groups}</li>
+            </ul>
+          </div>
+          <div class="card-dark">
+            <div class="svg-box" style="margin-bottom:0.8rem;">
+              <svg viewBox="0 0 180 120" style="max-width:200px;">
+                <circle cx="90" cy="60" r="46" fill="#131a26" stroke="#364966" stroke-width="3"/>
+                ${plateGraphic}
+                <text x="90" y="114" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">${s.svgDesc}</text>
+              </svg>
+            </div>
+            <strong style="color:var(--emerald); font-size:0.84rem;">EJEMPLOS DE MENÚS ACCESIBLES (MÉXICO):</strong>
+            <ul class="clinical-list" style="margin-top:0.35rem;">
+              ${s.menus.map(m => `<li>${m}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- MÓDULO 2: BUSCADOR / SEMÁFORO DE 36 ALIMENTOS --- */
+    const foodLibrary = [
+      { name: 'Carne de res', cat: 'Proteínas', age: '6 meses', status: 'emerald', prep: 'Cocida suave, molida, deshebrada o en albóndiga blanda.', note: 'Fuente top de hierro hemínico y zinc.' },
+      { name: 'Pollo / Pavo', cat: 'Proteínas', age: '6 meses', status: 'emerald', prep: 'Deshebrado fino o muslo bien cocido suave.', note: 'Proteína de alto valor biológico y fácil digestión.' },
+      { name: 'Hígado de pollo/res', cat: 'Proteínas', age: '6 meses', status: 'emerald', prep: 'Bien cocido en paté/puré, 1 vez por semana.', note: 'Altísimo en hierro y vit. A (no dar diario por exceso de vit. A).' },
+      { name: 'Huevo completo', cat: 'Proteínas', age: '6 meses', status: 'emerald', prep: 'Yema y clara SIEMPRE bien cocidas (revuelto o duro).', note: 'Alérgeno mayor: no retrasar; rico en colina y hierro.' },
+      { name: 'Frijol / Lenteja', cat: 'Proteínas', age: '6 meses', status: 'emerald', prep: 'Bien cocidos, machacados o aplastados (sin piel dura).', note: 'Combinar con Vitamina C para absorber hierro no hemínico.' },
+      { name: 'Pescado blanco / Salmón', cat: 'Proteínas', age: '6 meses', status: 'emerald', prep: 'Bien cocido y revisado minuciosamente sin espinas.', note: 'Rico en DHA/Omega-3 para neurodesarrollo.' },
+      { name: 'Camarón / Mariscos', cat: 'Proteínas', age: '6 meses', status: 'amber', prep: 'Bien cocido y picado muy fino.', note: 'Alérgeno mayor; introducir por la mañana y observar.' },
+      { name: 'Aguacate', cat: 'Grasas', age: '6 meses', status: 'emerald', prep: 'Machacado o en gajos (puedes pasarlo por avena molida para agarre).', note: 'Grasas monoinsaturadas esenciales para mielinización.' },
+      { name: 'Aceite de oliva EV', cat: 'Grasas', age: '6 meses', status: 'emerald', prep: '1 cucharadita en crudo sobre purés o verduras.', note: 'Aumenta densidad calórica y absorción de vitaminas liposolubles.' },
+      { name: 'Crema de cacahuate', cat: 'Grasas', age: '6 meses', status: 'amber', prep: '100% natural sin sal/azúcar, DILUIDA en agua tibia o puré.', note: 'Nunca a cucharadas espesas (riesgo de asfixia). Alérgeno mayor.' },
+      { name: 'Ajonjolí / Tahini', cat: 'Grasas', age: '6 meses', status: 'amber', prep: 'En pasta (tahini) diluida o molido en preparaciones.', note: 'Rico en calcio y grasas buenas; alérgeno mayor.' },
+      { name: 'Plátano', cat: 'Frutas', age: '6 meses', status: 'emerald', prep: 'Machacado o bastón partido longitudinalmente en 3.', note: 'Energético; no abusar de plátano verde si hay estreñimiento.' },
+      { name: 'Papaya', cat: 'Frutas', age: '6 meses', status: 'emerald', prep: 'Bastón blando maduro o machacada.', note: 'Excelente fibra y agua para prevenir estreñimiento.' },
+      { name: 'Pera', cat: 'Frutas', age: '6 meses', status: 'emerald', prep: 'Madura blanda o cocida al vapor si está dura.', note: 'Fruta "P" ideal para tránsito intestinal.' },
+      { name: 'Manzana', cat: 'Frutas', age: '6 meses', status: 'amber', prep: 'SIEMPRE cocida blanda o rallada fina (NUNCA cruda en trozos <4a).', note: 'Cruda dura es causa frecuente de atragantamiento.' },
+      { name: 'Fresa / Cítricos', cat: 'Frutas', age: '6 meses', status: 'emerald', prep: 'En cuartos o machacada; gajos de naranja sin membrana ni semillas.', note: 'Potenciadores de absorción de hierro por Vitamina C.' },
+      { name: 'Uvas', cat: 'Frutas', age: '6 meses', status: 'amber', prep: 'SIEMPRE cortadas en CUARTOS LONGITUDINALES (nunca enteras).', note: 'Alto riesgo de obstrucción traqueal si se dan enteras.' },
+      { name: 'Mango', cat: 'Frutas', age: '6 meses', status: 'emerald', prep: 'En puré o bastones maduros.', note: 'Rico en betacarotenos y vitamina C.' },
+      { name: 'Calabacita / Chayote', cat: 'Verduras', age: '6 meses', status: 'emerald', prep: 'Cocidos al vapor hasta aplastarse con los dedos.', note: 'Suaves, bien tolerados y accesibles en México.' },
+      { name: 'Brócoli / Coliflor', cat: 'Verduras', age: '6 meses', status: 'emerald', prep: 'Floretes cocidos muy blandos (excelente mango natural).', note: 'Ricos en vitamina C y folatos.' },
+      { name: 'Zanahoria', cat: 'Verduras', age: '6 meses', status: 'amber', prep: 'SIEMPRE cocida muy blanda en bastones o puré (nunca cruda).', note: 'Cruda tiene alto riesgo de atragantamiento.' },
+      { name: 'Jitomate / Tomate cherry', cat: 'Verduras', age: '6 meses', status: 'amber', prep: 'Cocido en guisos; tomates cherry SIEMPRE en cuartos longitudinales.', note: 'Rico en licopeno y vitamina C.' },
+      { name: 'Espinaca / Acelga / Betabel', cat: 'Verduras', age: '12 meses (en grandes cant.)', status: 'coral', prep: 'Evitar grandes cantidades en <1 año (solo trazas ocasionales).', note: 'Alto contenido de nitratos → riesgo de metahemoglobinemia.' },
+      { name: 'Avena', cat: 'Cereales', age: '6 meses', status: 'emerald', prep: 'Cocida en agua o leche materna/fórmula.', note: 'Rica en fibra soluble y energía; ideal para desayunos.' },
+      { name: 'Tortilla de maíz', cat: 'Cereales', age: '6 meses', status: 'emerald', prep: 'Remojada en caldo/frijol o en tiras suaves.', note: 'Fuente cultural mexicana de calcio (nixtamalización) y energía.' },
+      { name: 'Arroz / Pasta / Pan integral', cat: 'Cereales', age: '6 meses', status: 'emerald', prep: 'Bien cocidos, blandos, sin sal ni azúcar añadida.', note: 'El trigo introduce el gluten oportunamente.' },
+      { name: 'Camote / Papa', cat: 'Cereales', age: '6 meses', status: 'emerald', prep: 'Cocidos al vapor o puré con aceite de oliva.', note: 'Carbohidratos complejos de alta aceptación.' },
+      { name: 'Yogur natural sin azúcar', cat: 'Lácteos', age: '9 meses (o 6-9m en peq. cant.)', status: 'emerald', prep: 'Entero, natural, 0% azúcar añadida, pasteurizado.', note: 'Aporta calcio y probióticos; alérgeno mayor (APLV).' },
+      { name: 'Queso fresco / Panela', cat: 'Lácteos', age: '9 meses', status: 'emerald', prep: 'Pasteurizado y bajo en sodio, en tiras o desmoronado.', note: 'Nunca quesos artesanales sin pasteurizar (riesgo de Listeria/Brucella).' },
+      { name: 'Leche entera de vaca (bebida)', cat: 'Prohibidos', age: '≥ 12 meses', status: 'coral', prep: 'NO ofrecer como bebida principal antes del año.', note: 'Sobrecarga renal de solutos y riesgo de anemia/microsangrado GI.' },
+      { name: 'Miel de abeja', cat: 'Prohibidos', age: '≥ 12 meses', status: 'coral', prep: 'PROHIBIDA estrictamente en <1 año (incluso cocida).', note: 'Esporas de Clostridium botulinum → botulismo infantil.' },
+      { name: 'Sal añadida', cat: 'Prohibidos', age: '≥ 12 meses (moderada)', status: 'coral', prep: 'CERO sal añadida en <1 año.', note: 'Sobrecarga renal y programación de preferencia por sodio.' },
+      { name: 'Azúcar y Jugos', cat: 'Prohibidos', age: '≥ 24 meses', status: 'coral', prep: 'Evitar azúcares añadidos y jugos (incluso naturales) en <2 años.', note: 'Riesgo de caries, obesidad y desplazamiento de fibra/leche.' },
+      { name: 'Tés e Infusiones (anís, manzanilla)', cat: 'Prohibidos', age: 'Evitar < 1-2 años', status: 'coral', prep: 'NO dar tés a lactantes.', note: 'Anís estrella causa neurotoxicidad/convulsiones; desplazan leche.' },
+      { name: 'Embutidos (salchicha, jamón)', cat: 'Prohibidos', age: 'Evitar < 2 años', status: 'coral', prep: 'Evitar por nitritos, sodio excesivo y riesgo de asfixia.', note: 'Las salchichas en rodajas son la causa #1 de atragantamiento fatal.' },
+      { name: 'Pez espada / Tiburón / Atún rojo', cat: 'Prohibidos', age: 'Evitar en infancia', status: 'coral', prep: 'Sustituir por pescados pequeños (sardina, salmón, tilapia).', note: 'Bioacumulación de metilmercurio (neurotóxico).' }
+    ];
+
+    const foodCats = ['Todos', 'Proteínas', 'Frutas', 'Verduras', 'Cereales', 'Grasas', 'Lácteos', 'Prohibidos'];
+    let activeFoodCat = 'Todos';
+
+    function renderFoodCatPills() {
+      document.getElementById('food-cat-pills').innerHTML = foodCats.map(c => `
+        <button type="button" class="pill-btn ${c === activeFoodCat ? 'active' : ''}" onclick="setFoodCat('${c}')">${c}</button>
+      `).join('');
+    }
+    function setFoodCat(cat) {
+      activeFoodCat = cat;
+      renderFoodCatPills();
+      renderFoodLibrary();
+    }
+    function renderFoodLibrary() {
+      const q = (document.getElementById('food-search').value || '').toLowerCase().trim();
+      const filtered = foodLibrary.filter(f => {
+        const matchCat = activeFoodCat === 'Todos' || f.cat === activeFoodCat;
+        const matchQ = !q || f.name.toLowerCase().includes(q) || f.note.toLowerCase().includes(q) || f.prep.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const grid = document.getElementById('food-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="muted">No se encontraron alimentos con ese criterio.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(f => `
+        <div class="food-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="color:#fff; font-size:0.95rem;">${f.name}</strong>
+            <span class="badge badge-${f.status}">${f.age}</span>
+          </div>
+          <div style="font-size:0.82rem; color:#cbd5e1;"><strong>Preparación:</strong> ${f.prep}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><strong>Nota clínica:</strong> ${f.note}</div>
+        </div>
+      `).join('');
+    }
+
+    /* --- MÓDULO 3: LOS 9 ALÉRGENOS MAYORES --- */
+    const allergensData = [
+      { name: 'Huevo', when: '6 meses', how: 'Yema y clara juntas SIEMPRE bien cocidas (huevo duro machacado, revuelto firme o en tortilla/panqueque).', avoid: 'Huevo crudo, tibio, ponche o merengues sin cocción (riesgo de Salmonella y mayor alergenicidad).' },
+      { name: 'Cacahuate (Maní)', when: '6 meses (desde 4–6m en alto riesgo con eccema severo bajo guía médica)', how: 'Crema de cacahuate 100% natural diluida en agua tibia, leche materna o mezclada en avena/puré.', avoid: 'Cacahuates enteros (asfixia) o crema espesa a cucharadas.' },
+      { name: 'Leche de Vaca (Derivados)', when: '6–9 meses en preparaciones / yogur', how: 'Yogur natural entero sin azúcar, queso fresco pasteurizado sin sal o leche cocinada en preparaciones.', avoid: 'Leche entera como bebida principal antes de los 12 meses.' },
+      { name: 'Soya', when: '6 meses', how: 'Tofu suave cocido en tiras o machacado, o edamames muy cocidos y aplastados.', avoid: 'Salsa de soya (exceso de sodio) o bebidas vegetales azucaradas.' },
+      { name: 'Trigo / Gluten', when: '6 meses (ESPGHAN: entre 4 y 12m, evitando grandes cantidades iniciales)', how: 'Pasta bien cocida, pan integral sin sal, avena/trigo en papillas o panqueques caseros.', avoid: 'Galletas ultraprocesadas o pan dulce.' },
+      { name: 'Pescado', when: '6 meses', how: 'Pescado bajo en mercurio (salmón, tilapia, trucha, sardina) bien cocido y desmenuzado sin espinas.', avoid: 'Pescados grandes (pez espada, tiburón, atún rojo) y pescado crudo (ceviche/sushi).' },
+      { name: 'Mariscos', when: '6 meses', how: 'Camarón o pulpo perfectamente cocido y picado muy fino mezclado con puré o arroz.', avoid: 'Mariscos crudos o en trozos gomosos grandes (riesgo de asfixia).' },
+      { name: 'Frutos Secos / Nueces', when: '6 meses', how: 'Molidos en polvo fino o en cremas 100% naturales (almendra, nuez, avellana) diluidas en puré.', avoid: 'Frutos secos enteros o en trozos duros en <4–5 años.' },
+      { name: 'Ajonjolí (Sésamo)', when: '6 meses', how: 'Pasta de tahini diluida en puré de garbanzo (hummus sin sal) o semillas molidas.', avoid: 'Mantequilla de ajonjolí espesa sin diluir.' }
+    ];
+    let activeAllergenIdx = 0;
+
+    function renderAllergens() {
+      document.getElementById('allergen-pills').innerHTML = allergensData.map((a, i) => `
+        <button type="button" class="pill-btn ${i === activeAllergenIdx ? 'active' : ''}" onclick="selectAllergen(${i})">${i + 1}. ${a.name}</button>
+      `).join('');
+      const a = allergensData[activeAllergenIdx];
+      document.getElementById('allergen-detail').innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <h4 class="card-title" style="margin:0; color:var(--cyan);">${a.name}</h4>
+          <span class="badge badge-emerald">Inicio: ${a.when}</span>
+        </div>
+        <p style="font-size:0.9rem; margin-bottom:0.6rem;"><strong style="color:var(--emerald);">✓ Cómo introducirlo de forma segura:</strong> ${a.how}</p>
+        <p style="font-size:0.9rem;"><strong style="color:var(--coral);">✕ Qué evitar:</strong> ${a.avoid}</p>
+      `;
+    }
+    function selectAllergen(idx) {
+      activeAllergenIdx = idx;
+      renderAllergens();
+    }
+
+    /* --- MÓDULO 4: QUÉ EVITAR --- */
+    const avoidData = {
+      lt1: [
+        { title: 'Miel de Abeja', why: 'Puede contener esporas de Clostridium botulinum que germinan en el intestino inmaduro del lactante produciendo toxina botulínica (parálisis flácida / botulismo infantil).' },
+        { title: 'Leche Entera de Vaca (como bebida)', why: 'Alta carga renal de solutos (proteínas y electrolitos), pobre en hierro y puede inducir microsangrado gastrointestinal oculto → anemia ferropénica.' },
+        { title: 'Sal Añadida', why: 'Los riñones del lactante aún no excretan eficientemente el exceso de sodio; además condiciona preferencia por sabores salados e hipertensión futura.' },
+        { title: 'Espinaca / Acelga / Betabel (grandes cantidades)', why: 'Altos niveles de nitratos que se convierten en nitritos y oxidan la hemoglobina → metahemoglobinemia ("síndrome del bebé azul").' },
+        { title: 'Infusiones y Tés Herbales', why: 'El anís estrella causa neurotoxicidad y convulsiones; manzanilla o hierbabuena desplazan la leche materna, aportan cero calorías y pueden contener contaminantes.' }
+      ],
+      lt2: [
+        { title: 'Azúcares Añadidos', why: 'Generan programación metabólica hacia obesidad, caries de la infancia temprana y desplazamiento de alimentos densos en nutrientes.' },
+        { title: 'Jugos (Naturales o Industrializados)', why: 'Al exprimir la fruta se elimina la fibra y quedan azúcares libres que causan picos glucémicos, diarrea osmótica y caries. Siempre ofrecer fruta entera.' },
+        { title: 'Ultraprocesados y Cafeína', why: 'Exceso de sodio, grasas trans, aditivos y estimulación del SNC (refrescos, tés negros, chocolates azucarados).' }
+      ],
+      toxinas: [
+        { title: 'Pescados Grandes (Mercurio)', why: 'Pez espada, tiburón y atún rojo/aleta azul acumulan metilmercurio neurotóxico para el cerebro en desarrollo.' },
+        { title: 'Alimentos Crudos o Semicocidos', why: 'Carne, pescado (ceviche/sushi) o huevo crudo conllevan alto riesgo de Salmonella, E. coli O157:H7 y síndrome urémico hemolítico.' },
+        { title: 'Lácteos No Pasteurizados y Embutidos', why: 'Leche bronca/quesos artesanales: riesgo de Listeria, Brucella y tuberculosis bovina. Embutidos: nitritos y sodio excesivo.' }
+      ],
+      choke: [
+        { title: 'Esferas y Cilindros Pequeños', why: 'Uvas enteras, tomates cherry enteros, arándanos grandes y salchichas en rodajas tienen el diámetro exacto para sellar la tráquea infantil.' },
+        { title: 'Alimentos Duros o Pegajosos', why: 'Palomitas de maíz, frutos secos enteros, zanahoria o manzana cruda dura, caramelos, gomitas y crema de cacahuate espesa a cucharadas.' }
+      ]
+    };
+    function renderAvoid(key, btnEl) {
+      if (btnEl) {
+        document.querySelectorAll('#avoid-tabs .pill-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      document.getElementById('avoid-content').innerHTML = `
+        <div class="grid-2">
+          ${avoidData[key].map(item => `
+            <div class="callout callout-coral">
+              <strong style="color:#fff; font-size:0.95rem;">✕ ${item.title}</strong>
+              <p style="font-size:0.86rem; color:#e2e8f0; margin-top:0.35rem;">${item.why}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* --- MÓDULO 5: 6 PERFILES DE PACIENTES ESPECIALES --- */
+    const patientProfiles = [
+      {
+        name: '1. Sano (LME vs Fórmula)',
+        badge: 'Lactante Sano',
+        summary: 'Ambos inician a los 6 meses cumplidos al reunir los 5 criterios de madurez.',
+        points: [
+          '<strong>Suplementación:</strong> Vitamina D 400 UI/día en LME (y en fórmula si consume &lt;1 L/día). En LME, considerar hierro profiláctico (1 mg/kg/día) desde los 4 meses (AAP) hasta lograr ingesta sólida adecuada.',
+          '<strong>Orden de tomas:</strong> Entre 6 y 9 meses ofrecer primero la leche (o separada ~30–60 min) para no desplazarla; a partir de los 9–12 meses se pueden ofrecer primero los sólidos.'
+        ]
+      },
+      {
+        name: '2. Prematuro',
+        badge: 'Edad Corregida',
+        summary: 'Se evalúa el desarrollo neuromotor con EDAD CORREGIDA (edad cronológica menos semanas faltantes para 40 SDG).',
+        points: [
+          '<strong>Ventana de inicio:</strong> Generalmente entre 5 y 8 meses de edad cronológica (ideal ≥4 meses de edad corregida) SOLO cuando exista control cefálico y sedestación estable.',
+          '<strong>Requerimientos elevados:</strong> Mayor riesgo de anemia ferropénica y osteopenia del prematuro → priorizar desde el inicio alimentos ricos en hierro, calcio, fósforo, zinc y densidad calórica (aguacate, aceite de oliva, carnes).'
+        ]
+      },
+      {
+        name: '3. APLV (Alergia a Proteína de Leche de Vaca)',
+        badge: 'IgE y No-IgE',
+        summary: 'Exclusión estricta de proteína de leche de vaca (caseína, suero, lactoglobulina, mantequilla, crema, yogur, quesos y trazas en etiquetas).',
+        points: [
+          '<strong>Base láctea:</strong> Mantener LME con dieta materna libre de lácteos (suplementar calcio + vit. D a la madre). Si no hay LME: fórmula extensamente hidrolizada (FEH) o fórmula de aminoácidos (FAA) en casos graves/anafilaxia.',
+          '<strong>Sólidos:</strong> Iniciar normalmente a los 6 meses el resto de alimentos (incluyendo otros alérgenos). NO sustituir con leche de cabra/oveja (reactividad cruzada >90%) ni bebidas vegetales como sustituto lácteo.',
+          '<strong>Escalera de la Leche (Milk Ladder):</strong> Reintroducción progresiva (horneado → fermentado → leche líquida) SIEMPRE bajo supervisión médica/alergológica (generalmente tras 6–12 meses de exclusión).'
+        ]
+      },
+      {
+        name: '4. Riesgo de Anemia Ferropénica',
+        badge: 'Biodisponibilidad de Hierro',
+        summary: 'Estrategia enfocada en maximizar la absorción intestinal de hierro desde la primera cucharada.',
+        points: [
+          '<strong>Hierro Hemínico (absorción 15–35%):</strong> Carne roja, hígado (1x/sem), pollo, pescado, yema de huevo.',
+          '<strong>Hierro No Hemínico (absorción 2–10%):</strong> Frijol, lenteja, garbanzo, cereales fortificados. SIEMPRE combinarlos en la misma comida con <strong>Vitamina C</strong> (fresa, naranja, mango, pimiento, jitomate).',
+          '<strong>Inhibidores a evitar en la misma comida:</strong> Exceso de lácteos/calcio (compiten por el transportador DMT1) y tés/taninos.'
+        ]
+      },
+      {
+        name: '5. ERGE y Estreñimiento Funcional',
+        badge: 'Gastroenterología Pediátrica',
+        summary: 'El inicio de sólidos suele cambiar la consistencia de las evacuaciones y mejorar el reflujo fisiológico.',
+        points: [
+          '<strong>Estreñimiento funcional:</strong> Asegurar agua natural suficiente, grasas saludables y las <strong>frutas "P"</strong> (Pera, Papaya, Ciruela Pasa, Durazno/Peach), además de avena y leguminosas. Moderar plátano verde, arroz blanco y manzana sin cáscara.',
+          '<strong>Reflujo (ERGE):</strong> Comidas frecuentes de menor volumen, postura erguida 20–30 min post-toma, evitar alimentos muy ácidos o grasosos en exceso y descartar APLV si el ERGE es refractario.'
+        ]
+      },
+      {
+        name: '6. Familia Vegetariana / Vegana',
+        badge: 'Seguimiento Estrecho',
+        summary: 'Viable únicamente con planificación pediátrica y nutricional especializada para evitar déficits irreversibles.',
+        points: [
+          '<strong>Suplementación OBLIGATORIA:</strong> <strong>Vitamina B12</strong> (su deficiencia causa daño neurológico y anemia megaloblástica), Vitamina D y frecuentemente Omega-3 (DHA/EPA de microalgas), hierro, zinc y yodo.',
+          '<strong>Complementación proteica:</strong> Combinar leguminosas + cereales (ej. frijol + tortilla de maíz, lentejas + arroz, tofu + avena) y añadir grasas saludables para asegurar densidad energética.'
+        ]
+      }
+    ];
+    let activePatientIdx = 0;
+
+    function renderPatients() {
+      document.getElementById('patient-pills').innerHTML = patientProfiles.map((p, i) => `
+        <button type="button" class="pill-btn ${i === activePatientIdx ? 'active' : ''}" onclick="selectPatient(${i})">${p.name}</button>
+      `).join('');
+      const p = patientProfiles[activePatientIdx];
+      document.getElementById('patient-detail').innerHTML = `
+        <div class="card-dark">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <h3 class="card-title" style="margin:0; color:var(--cyan);">${p.name}</h3>
+            <span class="badge badge-violet">${p.badge}</span>
+          </div>
+          <p style="font-size:0.92rem; color:#f1f5f9; margin-bottom:0.75rem;">${p.summary}</p>
+          <ul class="clinical-list">
+            ${p.points.map(pt => `<li>${pt}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+    function selectPatient(idx) {
+      activePatientIdx = idx;
+      renderPatients();
+    }
+
+    /* --- INICIALIZACIÓN --- */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMaturityChecklist();
+      renderMethod('tradicional');
+      renderStage('6-7');
+      renderFoodCatPills();
+      renderFoodLibrary();
+      renderAllergens();
+      renderAvoid('lt1');
+      renderPatients();
+    });
+  </script>
+</body>
+</html>

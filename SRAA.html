@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Visual de Enfermedades Exantemáticas en Pediatría</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0d1117;
+      color: #f0f6fc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Pulso suave para hotspots anatómicos en el SVG */
+    @keyframes hotspotPulse {
+      0% { transform: scale(1); opacity: 0.9; }
+      70% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .hotspot-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hotspotPulse 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .hotspot-group {
+      cursor: pointer;
+    }
+    .hotspot-group:hover .hotspot-core {
+      stroke-width: 3;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+    }
+    /* Slider personalizado */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1f2630;
+      height: 8px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #000000;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #000000;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ===================================================================== -->
+  <!-- BANNER PRINCIPAL (Fondo negro sólido #000000, scroll natural)         -->
+  <!-- ===================================================================== -->
+  <header class="w-full bg-[#000000] border-b border-[#2a323d]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Pediatría Clínica · México
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-rose-500/15 text-rose-300 border border-rose-500/30">
+              10 Exantemáticas Fundamentales
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Atlas Visual y Diferenciación Rápida
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#FFFFFF] tracking-tight leading-tight">
+            Enfermedades Exantemáticas en Pediatría
+          </h1>
+          <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+            Herramienta visual interactiva para identificar patrones cutáneos en un modelo anatómico pediátrico, correlacionar la curva de fiebre vs. exantema, comprender por qué ocurren con más frecuencia y dominar el diagnóstico clínico y tratamiento.
+          </p>
+        </div>
+
+        <!-- Leyenda rápida de morfologías -->
+        <div class="bg-[#0d1117] border border-[#2a323d] rounded-2xl p-4 w-full lg:w-80 shrink-0">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">Código de Morfología</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span><span class="text-gray-200">Maculopapular</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-orange-400 shrink-0"></span><span class="text-gray-200">Micropapular / Lija</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-cyan-400 shrink-0"></span><span class="text-gray-200">Vesicular</span></div>
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-fuchsia-400 shrink-0"></span><span class="text-gray-200">Reticular / Encaje</span></div>
+            <div class="flex items-center gap-2 col-span-2"><span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span><span class="text-gray-200">Polimorfo / Vascular / Eritematoso</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación Principal (Scroll natural, NO sticky/fixed) -->
+      <nav aria-label="Módulos principales" class="mt-8 pt-6 border-t border-[#1f2630]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="main-tabs">
+          <button type="button" onclick="switchModule('mod-atlas')" data-tab="mod-atlas" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-cyan-500/15 text-cyan-300 border-cyan-500/50">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold">1</span>
+            <span>Atlas Anatómico Visual</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-identificador')" data-tab="mod-identificador" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">2</span>
+            <span>Identificador por Signos</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-comparador')" data-tab="mod-comparador" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">3</span>
+            <span>Comparador 1 vs 1</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-matriz')" data-tab="mod-matriz" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">4</span>
+            <span>Matriz Maestra</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 1: ATLAS VISUAL INTERACTIVO CON MODELO ANATÓMICO DEL NIÑO    -->
+    <!-- =================================================================== -->
+    <section id="mod-atlas" class="module-panel fade-in space-y-6">
+
+      <!-- Selector superior de las 10 enfermedades -->
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400">Selecciona una Enfermedad Exantemática (10)</h2>
+          <span class="text-xs text-gray-400">Haz clic en cualquier entidad para proyectar su patrón cutáneo en el modelo</span>
+        </div>
+        <div id="disease-selector-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Área Principal: Modelo del Niño + Zooms + Panel Clínico -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA IZQUIERDA (5 cols): Modelo Anatómico SVG + Hotspots + Timeline -->
+        <div class="xl:col-span-5 space-y-5">
+
+          <!-- Tarjeta del Modelo Anatómico del Niño -->
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div id="atlas-disease-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide mb-1"></div>
+                <h3 id="atlas-disease-title" class="text-xl font-extrabold text-white"></h3>
+                <p id="atlas-disease-agent" class="text-xs text-gray-400"></p>
+              </div>
+              <span id="atlas-phase-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
+                Fase 2: Pico
+              </span>
+            </div>
+
+            <!-- Contenedor SVG del Niño -->
+            <div class="relative bg-[#000000] border border-[#2a323d] rounded-2xl p-3 flex flex-col items-center">
+              <div class="text-[11px] text-gray-400 mb-1 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 inline-block animate-pulse"></span>
+                Haz clic en los puntos pulsantes sobre el niño para ver el hallazgo clínico
+              </div>
+
+              <svg id="child-svg" viewBox="0 0 320 440" class="w-full max-w-[310px] h-auto select-none" aria-label="Modelo anatómico pediátrico interactivo">
+                <defs>
+                  <!-- Patrón en encaje / reticular para Eritema Infeccioso -->
+                  <pattern id="lacePattern" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <path d="M 0 6 Q 3 0 6 6 T 12 6 M 6 0 Q 12 3 6 6 T 6 12" fill="none" stroke="#f472b6" stroke-width="1.4" opacity="0.85"/>
+                  </pattern>
+                  <!-- Patrón piel de lija micropapular para Escarlatina -->
+                  <pattern id="sandpaperPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+                    <rect width="6" height="6" fill="#fb7185" opacity="0.45"/>
+                    <circle cx="2" cy="2" r="1" fill="#e11d48"/>
+                    <circle cx="5" cy="5" r="0.9" fill="#be123c"/>
+                  </pattern>
+                  <!-- Patrón islas blancas en mar rojo para Dengue -->
+                  <pattern id="denguePattern" width="22" height="22" patternUnits="userSpaceOnUse">
+                    <rect width="22" height="22" fill="#e11d48" opacity="0.62"/>
+                    <circle cx="6" cy="7" r="3.2" fill="#f3cfa7"/>
+                    <circle cx="16" cy="15" r="2.6" fill="#f3cfa7"/>
+                    <circle cx="17" cy="5" r="1.8" fill="#f3cfa7"/>
+                  </pattern>
+                  <!-- Gradiente piel pediátrica -->
+                  <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#f6d5b0"/>
+                    <stop offset="100%" stop-color="#e8be94"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Silueta Anatómica Base de un Niño (Frontal) -->
+                <g id="child-base-body" stroke="#9a7b5c" stroke-width="1.5" stroke-linejoin="round">
+                  <!-- Cabello -->
+                  <path d="M 118 52 C 118 22, 202 22, 202 52 C 202 42, 185 34, 160 34 C 135 34, 118 42, 118 52 Z" fill="#2c241e" stroke="#1a1512"/>
+                  <!-- Orejas -->
+                  <ellipse cx="115" cy="68" rx="6" ry="10" fill="url(#skinGrad)"/>
+                  <ellipse cx="205" cy="68" rx="6" ry="10" fill="url(#skinGrad)"/>
+                  <!-- Cabeza -->
+                  <ellipse cx="160" cy="68" rx="43" ry="45" fill="url(#skinGrad)"/>
+                  <!-- Cuello -->
+                  <rect x="145" y="109" width="30" height="18" rx="6" fill="url(#skinGrad)"/>
+                  <!-- Tronco -->
+                  <path d="M 116 128 C 116 122, 204 122, 204 128 L 198 258 C 198 266, 122 266, 122 258 Z" fill="url(#skinGrad)"/>
+                  <!-- Brazo Izquierdo (anatómico derecho del niño) -->
+                  <path d="M 117 132 L 72 198 C 68 204, 78 214, 86 208 L 122 162 Z" fill="url(#skinGrad)"/>
+                  <!-- Antebrazo y mano izquierda -->
+                  <path d="M 73 200 L 52 246 C 48 255, 62 262, 68 252 L 86 208 Z" fill="url(#skinGrad)"/>
+                  <ellipse cx="56" cy="257" rx="11" ry="13" fill="url(#skinGrad)"/>
+                  <!-- Brazo Derecho (anatómico izquierdo del niño) -->
+                  <path d="M 203 132 L 248 198 C 252 204, 242 214, 234 208 L 198 162 Z" fill="url(#skinGrad)"/>
+                  <!-- Antebrazo y mano derecha -->
+                  <path d="M 247 200 L 268 246 C 272 255, 258 262, 252 252 L 234 208 Z" fill="url(#skinGrad)"/>
+                  <ellipse cx="264" cy="257" rx="11" ry="13" fill="url(#skinGrad)"/>
+                  <!-- Pierna Izquierda -->
+                  <path d="M 124 256 L 116 392 C 116 400, 144 400, 145 392 L 156 262 Z" fill="url(#skinGrad)"/>
+                  <!-- Pie Izquierdo -->
+                  <ellipse cx="128" cy="402" rx="17" ry="9" fill="url(#skinGrad)"/>
+                  <!-- Pierna Derecha -->
+                  <path d="M 196 256 L 204 392 C 204 400, 176 400, 175 392 L 164 262 Z" fill="url(#skinGrad)"/>
+                  <!-- Pie Derecho -->
+                  <ellipse cx="192" cy="402" rx="17" ry="9" fill="url(#skinGrad)"/>
+
+                  <!-- Rasgos faciales base -->
+                  <circle cx="144" cy="64" r="3.2" fill="#1e293b" stroke="none"/>
+                  <circle cx="176" cy="64" r="3.2" fill="#1e293b" stroke="none"/>
+                  <path d="M 157 72 Q 160 76 163 72" fill="none" stroke="#9a7b5c" stroke-width="1.4"/>
+                  <path d="M 148 86 Q 160 93 172 86" fill="none" stroke="#9a5c5c" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Ropa interior discreta (referencia anatómica) -->
+                  <path d="M 123 232 L 197 232 L 195 260 L 160 272 L 125 260 Z" fill="#1e293b" stroke="#334155" stroke-width="1.2" opacity="0.88"/>
+                </g>
+
+                <!-- Capa Dinámica de Exantema (se actualiza por enfermedad y fase) -->
+                <g id="rash-layer"></g>
+
+                <!-- Capa Dinámica de Hotspots Interactivos -->
+                <g id="hotspots-layer"></g>
+              </svg>
+
+              <!-- Tarjeta de Hallazgo del Hotspot Seleccionado -->
+              <div id="hotspot-detail-card" class="w-full mt-3 bg-[#161b22] border border-cyan-500/40 rounded-xl p-3.5 text-sm">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span id="hotspot-zone-title" class="text-xs font-bold uppercase tracking-wider text-cyan-400">Zona Anatómica</span>
+                  <span class="text-[11px] text-gray-400">Hallazgo clínico</span>
+                </div>
+                <p id="hotspot-zone-desc" class="text-gray-200 text-xs sm:text-sm leading-relaxed"></p>
+              </div>
+            </div>
+
+            <!-- Control Deslizante de Fase Temporal -->
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Línea Temporal Evolutiva</span>
+                <span id="timeline-label" class="text-xs font-bold text-cyan-400">2. Pico del Exantema</span>
+              </div>
+              <input id="phase-slider" type="range" min="0" max="2" step="1" value="1" oninput="setPhase(this.value)" class="w-full" />
+              <div class="flex justify-between text-[11px] text-gray-400 font-medium">
+                <button type="button" onclick="setPhase(0)" class="hover:text-white">1. Pródromo</button>
+                <button type="button" onclick="setPhase(1)" class="hover:text-white">2. Pico Exantema</button>
+                <button type="button" onclick="setPhase(2)" class="hover:text-white">3. Resolución</button>
+              </div>
+              <p id="phase-description" class="text-xs text-gray-300 bg-[#161b22] border border-[#2a323d] rounded-lg p-2.5 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Vistas Zoom: Cavidad Oral/Cara + Dermatoscopia de Lesión -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Zoom: Cara / Cavidad Oral</div>
+              <div class="bg-[#000000] border border-[#2a323d] rounded-xl p-2 flex justify-center">
+                <svg id="oral-zoom-svg" viewBox="0 0 180 120" class="w-full max-w-[180px] h-auto"></svg>
+              </div>
+              <p id="oral-zoom-caption" class="text-xs text-gray-300 leading-snug"></p>
+            </div>
+
+            <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-4 space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-400">Zoom: Morfología en Piel</div>
+              <div class="bg-[#000000] border border-[#2a323d] rounded-xl p-2 flex justify-center">
+                <svg id="skin-zoom-svg" viewBox="0 0 180 120" class="w-full max-w-[180px] h-auto"></svg>
+              </div>
+              <p id="skin-zoom-caption" class="text-xs text-gray-300 leading-snug"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (7 cols): Curva Fiebre vs Exantema + Panel Clínico Detallado -->
+        <div class="xl:col-span-7 space-y-5">
+
+          <!-- Gráfica SVG en vivo: Curva de Fiebre vs Aparición del Exantema -->
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold uppercase tracking-wider text-white">Curva Clínica: Fiebre vs. Aparición del Exantema</h3>
+                <p id="curve-key-takeaway" class="text-xs text-cyan-300 mt-0.5 font-medium"></p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] text-gray-300 shrink-0">
+                <span class="flex items-center gap-1"><span class="w-3 h-1 bg-amber-400 inline-block rounded"></span> Fiebre (°C)</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-2.5 bg-rose-500/60 border border-rose-400 inline-block rounded-sm"></span> Exantema</span>
+              </div>
+            </div>
+            <div class="bg-[#000000] border border-[#2a323d] rounded-xl p-3">
+              <svg id="fever-chart-svg" viewBox="0 0 520 155" class="w-full h-auto"></svg>
+            </div>
+          </div>
+
+          <!-- Panel Clínico Detallado con Pestañas -->
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl overflow-hidden">
+            <div class="grid grid-cols-3 border-b border-[#2a323d] bg-[#0d1117]" id="clinical-subtabs">
+              <button type="button" onclick="setClinicalTab('why')" data-ctab="why" class="ctab-btn py-3.5 px-3 text-xs sm:text-sm font-bold text-cyan-300 border-b-2 border-cyan-400 bg-[#161b22] transition">
+                ¿Por qué ocurre?
+              </button>
+              <button type="button" onclick="setClinicalTab('dx')" data-ctab="dx" class="ctab-btn py-3.5 px-3 text-xs sm:text-sm font-bold text-gray-400 border-b-2 border-transparent hover:text-white transition">
+                Diagnóstico Clínico
+              </button>
+              <button type="button" onclick="setClinicalTab('tx')" data-ctab="tx" class="ctab-btn py-3.5 px-3 text-xs sm:text-sm font-bold text-gray-400 border-b-2 border-transparent hover:text-white transition">
+                Tratamiento y Alertas
+              </button>
+            </div>
+
+            <div id="clinical-tab-content" class="p-5 sm:p-6 space-y-4"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 2: IDENTIFICADOR RÁPIDO POR SIGNOS CLAVE                     -->
+    <!-- =================================================================== -->
+    <section id="mod-identificador" class="module-panel hidden fade-in space-y-6">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 2 · Filtro Visual de Hallazgos</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Identificador Rápido por Signos Clave</h2>
+            <p class="text-gray-300 text-sm mt-1">
+              Activa uno o varios hallazgos clínicos que observes en tu paciente para filtrar al instante las enfermedades exantemáticas compatibles.
+            </p>
+          </div>
+          <button type="button" onclick="clearSignFilters()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-[#1f2630] text-gray-200 border border-[#2a323d] self-start">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div id="sign-chips-container" class="flex flex-wrap gap-2.5 pt-2"></div>
+      </div>
+
+      <div id="sign-results-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 3: COMPARADOR CARA A CARA (1 vs 1)                           -->
+    <!-- =================================================================== -->
+    <section id="mod-comparador" class="module-panel hidden fade-in space-y-6">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 3 · Diferenciación Directa</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Comparador Cara a Cara (1 vs 1)</h2>
+          <p class="text-gray-300 text-sm mt-1">
+            Contrasta dos exantemáticas que suelen confundirse en consulta o guardia para fijar sus diferencias críticas.
+          </p>
+        </div>
+
+        <!-- Pares clásicos preconfigurados -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Pares Clásicos de Diferenciación</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setComparePair('sarampion', 'rubeola')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-500/40 text-gray-200 border border-[#2a323d] transition">Sarampión vs Rubéola</button>
+            <button type="button" onclick="setComparePair('escarlatina', 'kawasaki')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-500/40 text-gray-200 border border-[#2a323d] transition">Escarlatina vs Kawasaki</button>
+            <button type="button" onclick="setComparePair('varicela', 'manopieboca')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-500/40 text-gray-200 border border-[#2a323d] transition">Varicela vs Mano-Pie-Boca</button>
+            <button type="button" onclick="setComparePair('roseola', 'eritema')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-500/40 text-gray-200 border border-[#2a323d] transition">Roséola vs Eritema Infeccioso</button>
+            <button type="button" onclick="setComparePair('sarampion', 'dengue')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-cyan-500/15 hover:text-cyan-300 hover:border-cyan-500/40 text-gray-200 border border-[#2a323d] transition">Sarampión vs Dengue</button>
+          </div>
+        </div>
+
+        <!-- Selectores desplegables -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div>
+            <label for="compare-a" class="block text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1.5">Enfermedad A</label>
+            <select id="compare-a" onchange="renderComparison()" class="w-full rounded-xl bg-[#0d1117] border border-[#2a323d] text-white text-sm px-4 py-3 focus:outline-none focus:border-cyan-500"></select>
+          </div>
+          <div>
+            <label for="compare-b" class="block text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">Enfermedad B</label>
+            <select id="compare-b" onchange="renderComparison()" class="w-full rounded-xl bg-[#0d1117] border border-[#2a323d] text-white text-sm px-4 py-3 focus:outline-none focus:border-amber-500"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="compare-output" class="bg-[#161b22] border border-[#2a323d] rounded-2xl overflow-hidden"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 4: MATRIZ MAESTRA DE RESUMEN RÁPIDO                          -->
+    <!-- =================================================================== -->
+    <section id="mod-matriz" class="module-panel hidden fade-in space-y-6">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 4 · Repaso Ultrarrápido</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Matriz Maestra de las 10 Exantemáticas</h2>
+            <p class="text-gray-300 text-sm mt-1">Filtra por morfología predominante para repasar antes de clase, pase de visita o guardia.</p>
+          </div>
+          <div id="matrix-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-[#2a323d]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#000000] text-gray-300 border-b border-[#2a323d]">
+                <th class="p-3.5 font-bold">Enfermedad / Agente</th>
+                <th class="p-3.5 font-bold">Morfología</th>
+                <th class="p-3.5 font-bold">Fiebre vs Exantema</th>
+                <th class="p-3.5 font-bold">Signo Clave</th>
+                <th class="p-3.5 font-bold">Edad Pico</th>
+                <th class="p-3.5 font-bold">Tratamiento Base</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-[#2a323d]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="w-full bg-[#000000] border-t border-[#2a323d] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+      <div>Atlas Visual de Enfermedades Exantemáticas en Pediatría · Referencia Académica México</div>
+      <div>Material exclusivamente educativo para diferenciación clínica rápida.</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- BASE DE DATOS CLÍNICA Y LÓGICA INTERACTIVA                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =======================================================================
+       BASE DE DATOS DE LAS 10 ENFERMEDADES EXANTEMÁTICAS
+    ======================================================================= */
+    const diseases = [
+      {
+        id: 'sarampion',
+        name: 'Sarampión',
+        alias: '1ra Enfermedad',
+        agent: 'Virus del Sarampión (Morbillivirus, Paramyxoviridae)',
+        morphType: 'Maculopapular',
+        morphColor: 'rose',
+        agePeak: '1 - 5 años (y no vacunados de cualquier edad)',
+        season: 'Final de invierno y primavera',
+        transmission: 'Aerosoles respiratorios (altamente contagioso, R0 12-18). Permanece en el aire hasta 2 horas.',
+        whyFrequent: 'Baja cobertura de vacunación (SRP a los 12 y 18 meses) y extrema transmisibilidad por aerosoles. El virus infecta epitelio respiratorio y tejido linfoide causando inmunosupresión transitoria.',
+        prodrome: '3 a 5 días de fiebre alta (>39 °C) + Triple Catarro ("3 C"): Coriza, Conjuntivitis con fotofobia y Tos (Cough).',
+        morphology: 'Maculopapular eritematoso morbiliforme, confluente en cara y tronco, que blanquea a la presión.',
+        distribution: 'Inicio retroauricular y línea de implantación del cabello → progresión cefalocaudal en 3 días. Respeta palmas y plantas.',
+        pathognomonic: 'Manchas de Koplik: pápulas blanquecino-azuladas sobre base eritematosa en mucosa yugal frente al 2° molar superior (aparecen 1-2 días antes del exantema).',
+        feverRelation: 'La fiebre SUBE y alcanza su pico máximo al aparecer el exantema.',
+        complication: 'Otitis media aguda (más frecuente), neumonía (principal causa de muerte) y panencefalitis esclerosante subaguda (tardía).',
+        txFirstLine: 'Soporte (hidratación, antipiréticos) + Vitamina A oral por 2 días (reduce morbimortalidad): <6m: 50,000 UI; 6-11m: 100,000 UI; ≥12m: 200,000 UI.',
+        txAvoid: 'Evitar antibióticos profilácticos sin sobreinfección demostrada. Aislamiento aéreo estricto hasta 4 días después del inicio del exantema.',
+        phases: [
+          'Pródromo (Días 1-3): Fiebre alta en ascenso, triple catarro (tos, coriza, conjuntivitis) y aparición de Manchas de Koplik en mucosa oral.',
+          'Pico del Exantema (Días 4-6): Fiebre en su punto más alto (39.5-40 °C). Exantema maculopapular confluente inicia detrás de orejas y baja a tronco y extremidades.',
+          'Resolución (Días 7-10): Desaparece en el mismo orden cefalocaudal dejando manchas parduzcas y descamación fina furfurácea.'
+        ],
+        curve: {
+          fever: [[30,115],[100,75],[180,45],[260,22],[330,38],[410,90],[490,118]],
+          rashStart: 200, rashPeak: 280, rashEnd: 430,
+          takeaway: 'Fiebre alta progresiva que alcanza su PICO MÁXIMO justo al brotar el exantema.'
+        },
+        oralCaption: 'Manchas de Koplik en mucosa yugal (granos de sal sobre fondo rojo) + conjuntivitis no purulenta.',
+        skinCaption: 'Máculas y pápulas eritematosas que tienden a confluir en cara y tronco.',
+        hotspots: [
+          { x: 160, y: 86, zone: 'Cavidad Oral (Mucosa Yugal)', desc: 'Manchas de Koplik (patognomónicas): puntilleo blanco-azulado sobre base eritematosa frente al segundo molar superior.' },
+          { x: 144, y: 62, zone: 'Ojos (Conjuntivas)', desc: 'Conjuntivitis bilateral con lagrimeo y fotofobia (parte del "triple catarro" o 3 C).' },
+          { x: 115, y: 68, zone: 'Región Retroauricular', desc: 'Sitio clásico de inicio del exantema maculopapular antes de descender en sentido cefalocaudal.' },
+          { x: 160, y: 175, zone: 'Tronco', desc: 'Lesiones maculopapulares confluentes de color rojo vinoso que se aclaran al presionar.' }
+        ],
+        signs: ['Manchas de Koplik', 'Progresión cefalocaudal']
+      },
+      {
+        id: 'escarlatina',
+        name: 'Escarlatina',
+        alias: '2da Enfermedad',
+        agent: 'Streptococcus pyogenes (EBHGA) productor de exotoxina eritrogénica',
+        morphType: 'Micropapular / Lija',
+        morphColor: 'orange',
+        agePeak: '5 - 15 años (raro en <3 años)',
+        season: 'Invierno y primavera',
+        transmission: 'Gotitas respiratorias a partir de faringoamigdalitis estreptocócica.',
+        whyFrequent: 'Es la única exantemática clásica de origen BACTERIANO. Ocurre por reacción de hipersensibilidad retardada a las exotoxinas pirogénicas (A, B, C) del estreptococo beta-hemolítico del grupo A.',
+        prodrome: 'Inicio súbito (12-48 h): fiebre alta, odinofagia intensa, cefalea, vómitos y dolor abdominal.',
+        morphology: 'Micropapular eritematoso difuso, áspero al tacto ("piel de lija" o "carne de gallina"), blanquea a la presión.',
+        distribution: 'Inicia en cuello y pliegues (axilas, ingles) y se generaliza en 24 h. Respeta triángulo nasolabial (Facies de Filatov).',
+        pathognomonic: 'Líneas de Pastia (hiperpigmentación petequial en pliegues antecubitales/inguinales que NO blanquean), Facies de Filatov y Lengua en fresa (blanca → roja).',
+        feverRelation: 'Fiebre alta súbita que acompaña al exantema y cede rápido (24-48 h) tras iniciar penicilina.',
+        complication: 'Fiebre reumática aguda y glomerulonefritis postestreptocócica (supurativas: absceso periamigdalino).',
+        txFirstLine: 'Penicilina V oral o Amoxicilina (50 mg/kg/día por 10 días) o Penicilina G Benzatínica IM dosis única. Alergia a penicilina: Cefalexina o Macrólidos.',
+        txAvoid: 'NO suspender antibiótico antes de 10 días (riesgo de fiebre reumática). Evitar aspirina en niños.',
+        phases: [
+          'Pródromo (Días 1-2): Fiebre súbita, faringoamigdalitis exudativa, lengua saburral ("fresa blanca") y adenopatías cervicales dolorosas.',
+          'Pico del Exantema (Días 2-5): Piel en "papel de lija", Líneas de Pastia en pliegues, palidez peribucal (Filatov) y lengua en "fresa roja".',
+          'Resolución (Días 7-14): Descamación laminar característica en dedos, palmas y plantas ("en guante").'
+        ],
+        curve: {
+          fever: [[30,115],[80,35],[160,30],[240,35],[320,85],[410,115],[490,120]],
+          rashStart: 120, rashPeak: 220, rashEnd: 380,
+          takeaway: 'Fiebre súbita con odinofagia; el exantema en lija brota en 24-48 h y cede rápido con penicilina.'
+        },
+        oralCaption: 'Lengua en fresa roja (papilas hipertróficas) + palidez peribucal (Triángulo de Filatov).',
+        skinCaption: 'Micropápulas eritematosas muy juntas: tacto áspero en "papel de lija".',
+        hotspots: [
+          { x: 160, y: 88, zone: 'Boca y Triángulo Nasolabial', desc: 'Lengua en fresa (primero blanca, luego roja aframbuesada) y palidez peribucal (Facies de Filatov).' },
+          { x: 160, y: 118, zone: 'Cuello y Faringe', desc: 'Faringoamigdalitis exudativa con petequias en paladar (Manchas de Forchheimer) y adenopatías submandibulares.' },
+          { x: 96, y: 185, zone: 'Pliegues Antecubitales (Líneas de Pastia)', desc: 'Líneas eritematosas/petequiales intensas en pliegues de flexión que NO desaparecen a la digitopresión.' },
+          { x: 160, y: 175, zone: 'Tronco', desc: 'Eritema micropapular difuso con textura áspera característica de "papel de lija".' }
+        ],
+        signs: ['Piel en papel de lija', 'Lengua en fresa']
+      },
+      {
+        id: 'rubeola',
+        name: 'Rubéola',
+        alias: '3ra Enfermedad',
+        agent: 'Rubivirus (Matonaviridae)',
+        morphType: 'Maculopapular',
+        morphColor: 'rose',
+        agePeak: 'Escolares y adolescentes no vacunados',
+        season: 'Primavera',
+        transmission: 'Gotitas respiratorias y vía transplacentaria (alto riesgo teratogénico).',
+        whyFrequent: 'Enfermedad leve en la infancia pero de enorme importancia epidemiológica por el Síndrome de Rubéola Congénita si infecta a embarazadas en el 1er trimestre.',
+        prodrome: 'Leve o ausente en niños (1-2 días): febrícula (<38.5 °C), malestar leve y adenopatías dolorosas.',
+        morphology: 'Maculopapular rosado pálido, fino, NO confluente (más discreto y efímero que el sarampión).',
+        distribution: 'Inicia en cara y cuello → progresión cefalocaudal rápida en 24 h; desaparece en 3 días ("sarampión de los 3 días").',
+        pathognomonic: 'Signo de Theodor: adenopatías retroauriculares, suboccipitales y cervicales posteriores dolorosas (aparecen antes del exantema). Manchas de Forchheimer en paladar blando.',
+        feverRelation: 'Febrícula leve que cede al 1er día del exantema; el niño luce en buen estado general.',
+        complication: 'Síndrome de Rubéola Congénita (cataratas, sordera, persistencia del conducto arterioso); artralgias en adolescentes.',
+        txFirstLine: 'Sintomático (paracetamol si hay febrícula o artralgias) e hidratación.',
+        txAvoid: 'Aislamiento respiratorio por 7 días tras inicio del exantema, especialmente EVITAR contacto con mujeres embarazadas.',
+        phases: [
+          'Pródromo (Días 1-2): Febrícula leve y aparición de adenopatías retroauriculares y suboccipitales dolorosas (Signo de Theodor).',
+          'Pico del Exantema (Días 3-5): Exantema maculopapular rosado fino de rápida evolución cefalocaudal (dura solo 3 días).',
+          'Resolución (Días 6-7): Desaparece sin dejar manchas ni descamación.'
+        ],
+        curve: {
+          fever: [[30,118],[120,90],[210,82],[290,108],[380,118],[490,120]],
+          rashStart: 180, rashPeak: 250, rashEnd: 350,
+          takeaway: 'Febrícula discreta + adenopatías retroauriculares previas; exantema rosado que dura solo 3 días.'
+        },
+        oralCaption: 'Manchas de Forchheimer (petequias discretas en paladar blando) y buen estado general.',
+        skinCaption: 'Máculas y pápulas rosado pálido, discretas y NO confluentes.',
+        hotspots: [
+          { x: 115, y: 74, zone: 'Región Retroauricular y Suboccipital', desc: 'Signo de Theodor: adenopatías retroauriculares y suboccipitales palpables y dolorosas (clave diferencial vs sarampión).' },
+          { x: 160, y: 86, zone: 'Paladar Blando', desc: 'Manchas de Forchheimer: pequeñas petequias rosadas en el paladar blando (presentes en ~20% de los casos).' },
+          { x: 160, y: 175, zone: 'Tronco', desc: 'Exantema maculopapular rosado pálido, no confluente, de rápida progresión cefalocaudal.' }
+        ],
+        signs: ['Adenopatías retroauriculares', 'Progresión cefalocaudal']
+      },
+      {
+        id: 'eritema',
+        name: 'Eritema Infeccioso',
+        alias: '5ta Enfermedad / Megaloeritema',
+        agent: 'Parvovirus B19 (Erythroparvovirus)',
+        morphType: 'Reticular / Encaje',
+        morphColor: 'fuchsia',
+        agePeak: '5 - 15 años (edad escolar)',
+        season: 'Invierno y primavera',
+        transmission: 'Gotitas respiratorias. Al aparecer el exantema el paciente YA NO es contagioso.',
+        whyFrequent: 'El Parvovirus B19 tiene tropismo por precursores eritroides; el exantema es mediado por inmunocomplejos, por lo que aparece cuando la viremia ya terminó.',
+        prodrome: 'Leve o asintomático: febrícula, cefalea o rinorrea leve 1 semana antes.',
+        morphology: '3 fases: 1) Eritema intenso en mejillas; 2) Maculopapular con aclaramiento central en patrón RETICULAR ("en encaje"); 3) Recidivante.',
+        distribution: '1° Mejillas ("Signo de la bofetada" respetando zona peribucal) → 2° Superficies extensoras de brazos, tronco y muslos.',
+        pathognomonic: 'Signo de la bofetada (mejillas intensamente rojas) + patrón reticular en encaje que reaparece con sol, calor, ejercicio o baño caliente.',
+        feverRelation: 'Afebril o febrícula mínima al momento del exantema; niño activo y con buen estado general.',
+        complication: 'Crisis aplásica transitoria en pacientes con anemias hemolíticas (esferocitosis, drepanocitosis) e hidrops fetal en embarazadas.',
+        txFirstLine: 'Sintomático. Tranquilizar a los padres (el niño puede asistir a la escuela porque ya no contagia).',
+        txAvoid: 'Evitar exposición solar o baños muy calientes si empeoran el prurito/eritema. Proteger a embarazadas y pacientes hematológicos en fase prodrómica.',
+        phases: [
+          'Pródromo (Días 1-3): Síntomas catarrales leves o inexistentes (fase de contagio, aún sin lesiones cutáneas).',
+          'Pico del Exantema (Días 4-8): "Signo de la bofetada" en ambas mejillas seguido de exantema reticular en encaje en brazos y tronco.',
+          'Resolución (Semanas 2-4): Puede desvanecerse y reaparecer intermitentemente ante calor, sol o ejercicio.'
+        ],
+        curve: {
+          fever: [[30,118],[110,98],[190,112],[280,118],[380,118],[490,120]],
+          rashStart: 190, rashPeak: 290, rashEnd: 460,
+          takeaway: 'Prácticamente afebril al aparecer las "mejillas abofeteadas" y el patrón en encaje; ya no contagia.'
+        },
+        oralCaption: 'Eritema rojo intenso bilateral en mejillas ("Signo de la bofetada") con palidez peribucal.',
+        skinCaption: 'Patrón reticular o "en encaje" por aclaramiento central de las placas eritematosas.',
+        hotspots: [
+          { x: 136, y: 76, zone: 'Mejillas (Signo de la Bofetada)', desc: 'Eritema intenso, edematoso y caliente en ambas mejillas que respeta el puente nasal y la región peribucal.' },
+          { x: 90, y: 185, zone: 'Brazos (Superficies Extensoras)', desc: 'Exantema maculopapular que aclara en el centro formando un patrón reticular clásico "en encaje".' },
+          { x: 160, y: 180, zone: 'Tronco y Muslos', desc: 'Extensión del patrón en encaje; suele acentuarse tras baños calientes o exposición solar.' }
+        ],
+        signs: ['Signo de la bofetada']
+      },
+      {
+        id: 'roseola',
+        name: 'Exantema Súbito',
+        alias: '6ta Enfermedad / Roséola Infantil',
+        agent: 'Virus Herpes Humano tipo 6 (VHH-6, 90%) y tipo 7',
+        morphType: 'Maculopapular',
+        morphColor: 'rose',
+        agePeak: '6 meses a 2 años (pico 9-12 meses)',
+        season: 'Todo el año (primavera-otoño)',
+        transmission: 'Saliva de cuidadores adultos portadores asintomáticos.',
+        whyFrequent: 'Casi el 100% de los niños se infectan antes de los 3 años por contacto estrecho con saliva materna/familiar al desaparecer los anticuerpos maternos transplacentarios.',
+        prodrome: '3 a 5 días de FIEBRE MUY ALTA (39.5 - 40.5 °C) con niño sorprendentemente activo y en buen estado general.',
+        morphology: 'Maculopapular rosado tenue (lesiones pequeñas de 2-3 mm, no pruriginosas, blanquean a la presión).',
+        distribution: 'Inicia en TRONCO (pecho, espalda, abdomen) y cuello; suele RESPETAR la cara y extremidades distales.',
+        pathognomonic: 'Desaparición SÚBITA de la fiebre inmediatamente seguida por la aparición del exantema en tronco. Manchas de Nagayama (úlceras/pápulas en úvula/paladar blando).',
+        feverRelation: 'CLAVE DIAGNÓSTICA: La fiebre CAE BRUSCAMENTE a lo normal justo cuando aparece el exantema.',
+        complication: 'Crisis convulsivas febriles (es la causa viral más frecuente de convulsión febril en lactantes).',
+        txFirstLine: 'Sintomático: control térmico con paracetamol o ibuprofeno (>6m), hidratación y medios físicos.',
+        txAvoid: 'NO administrar antibióticos (frecuente error al confundir el exantema súbito con "alergia a amoxicilina" recetada durante los días de fiebre).',
+        phases: [
+          'Pródromo (Días 1-3): Fiebre muy alta (39.5-40 °C) persistente en lactante con buen estado general y sin foco claro.',
+          'Pico del Exantema (Días 4-5): La fiebre cae en crisis a 36.5 °C y brota súbitamente el exantema rosado en tronco respetando la cara.',
+          'Resolución (Días 6-7): Desaparece en 24-48 horas sin descamación ni pigmentación.'
+        ],
+        curve: {
+          fever: [[30,115],[70,22],[150,20],[215,24],[245,116],[340,118],[490,120]],
+          rashStart: 245, rashPeak: 310, rashEnd: 410,
+          takeaway: 'Fiebre muy alta 3-4 días que CAE SÚBITAMENTE y en ese momento aparece el exantema en tronco.'
+        },
+        oralCaption: 'Manchas de Nagayama en paladar blando/úvula; cara generalmente respetada por el exantema.',
+        skinCaption: 'Máculas y pápulas rosado tenue pequeñas (2-3 mm), discretas, en tronco.',
+        hotspots: [
+          { x: 160, y: 175, zone: 'Tronco (Pecho y Espalda)', desc: 'Sitio principal del exantema maculopapular rosado tenue que brota al caer la fiebre.' },
+          { x: 160, y: 86, zone: 'Paladar Blando (Úvula)', desc: 'Manchas de Nagayama: pápulas o pequeñas úlceras eritematosas en la unión del paladar blando y la úvula.' },
+          { x: 160, y: 118, zone: 'Cuello', desc: 'Extensión leve hacia el cuello; la cara suele permanecer completamente limpia.' }
+        ],
+        signs: ['Fiebre cae al salir exantema']
+      },
+      {
+        id: 'varicela',
+        name: 'Varicela',
+        alias: 'Virus Varicela-Zóster (VVZ)',
+        morphType: 'Vesicular',
+        morphColor: 'cyan',
+        agePeak: '1 - 9 años',
+        season: 'Invierno y primavera',
+        transmission: 'Aerosoles respiratorios y contacto directo con líquido de vesículas (contagia desde 48 h antes del brote hasta que TODAS las lesiones son costras).',
+        whyFrequent: 'Alta contagiosidad en guarderías y escuelas cuando no se ha aplicado la vacuna de varicela (no universal en todo el sector público MX).',
+        prodrome: 'Leve (1-2 días): febrícula, malestar general y prurito intenso.',
+        morphology: 'POLIMORFISMO REGIONAL ("Cielo estrellado"): coexisten máculas, pápulas, vesículas en "gota de rocío sobre pétalo de rosa", pústulas y costras.',
+        distribution: 'Centrípeta: inicia en cuero cabelludo, cara y tronco → se extiende a extremidades. Afecta mucosas.',
+        pathognomonic: 'Lesiones en distintos estadios evolutivos al mismo tiempo ("cielo estrellado") + afectación de cuero cabelludo y prurito intenso.',
+        feverRelation: 'Fiebre moderada que acompaña a cada brote sucesivo de vesículas (3-5 días).',
+        complication: 'Sobreinfección bacteriana de lesiones (S. aureus / S. pyogenes: impétigo, celulitis), ataxia cerebelosa y neumonía.',
+        txFirstLine: 'Soporte: baño diario suave, uñas cortas, antihistamínicos orales para prurito, paracetamol. Aciclovir oral solo en riesgo (>12 años, inmunocompromiso, casos secundarios graves, primeras 24 h).',
+        txAvoid: 'CONTRAINDICADO Ácido Acetilsalicílico (riesgo de Síndrome de Reye). Evitar ibuprofeno (asociado a fascitis necrosante por estreptococo) y talcos/remedios tópicos.',
+        phases: [
+          'Pródromo (Días 1-2): Febrícula, malestar leve y primeras máculas pruriginosas en cuero cabelludo y tronco.',
+          'Pico del Exantema (Días 3-6): "Cielo estrellado" clásico con brotes sucesivos de vesículas en gota de rocío, pústulas y costras simultáneas.',
+          'Resolución (Días 7-14): Todas las lesiones evolucionan a costras secas (en este momento deja de contagiar).'
+        ],
+        curve: {
+          fever: [[30,115],[110,70],[180,55],[250,65],[320,80],[400,115],[490,120]],
+          rashStart: 130, rashPeak: 260, rashEnd: 450,
+          takeaway: 'Fiebre moderada en oleadas paralelas a cada nuevo brote de vesículas pruriginosas.'
+        },
+        oralCaption: 'Vesículas en cuero cabelludo, cara y úlceras dolorosas en mucosa oral.',
+        skinCaption: 'Polimorfismo ("cielo estrellado"): vesícula en "gota de rocío" junto a pápula y costra.',
+        hotspots: [
+          { x: 160, y: 38, zone: 'Cuero Cabelludo', desc: 'Afectación muy característica de la varicela desde el inicio del brote (ayuda a diferenciarla de otras vesiculares).' },
+          { x: 160, y: 175, zone: 'Tronco (Distribución Centrípeta)', desc: 'Mayor densidad de lesiones en tronco con "cielo estrellado": máculas, vesículas, pústulas y costras juntas.' },
+          { x: 160, y: 86, zone: 'Mucosa Oral', desc: 'Vesículas que se rompen rápidamente dejando pequeñas úlceras dolorosas.' }
+        ],
+        signs: ['Polimorfismo (cielo estrellado)']
+      },
+      {
+        id: 'manopieboca',
+        name: 'Mano-Pie-Boca',
+        alias: 'Coxsackie A16 / Enterovirus 71',
+        morphType: 'Vesicular',
+        morphColor: 'cyan',
+        agePeak: '6 meses a 5 años (guarderías)',
+        season: 'Verano y otoño',
+        transmission: 'Fecal-oral, saliva y líquido vesicular (brotes explosivos en guarderías).',
+        whyFrequent: 'Los enterovirus son muy resistentes en superficies y juguetes; los niños pequeños comparten objetos y están en etapa de control de esfínteres.',
+        prodrome: '1-2 días de febrícula, odinofagia y rechazo al alimento.',
+        morphology: 'Vesículas ovaladas/elongadas grisáceas rodeadas de halo eritematoso (monomorfas, a diferencia de varicela).',
+        distribution: 'Acral y oral: PALMAS de las manos, PLANTAS de los pies, dedos, región glútea/pañal y cavidad oral.',
+        pathognomonic: 'Tríada topográfica: úlceras dolorosas en boca (paladar, lengua, encías) + vesículas ovaladas en palmas y plantas.',
+        feverRelation: 'Febrícula o fiebre moderada 1-2 días que cede pronto; el principal problema es el dolor oral.',
+        complication: 'Deshidratación por rechazo a la vía oral. Raro (EV-71): meningitis aséptica, encefalitis o miocarditis. Secuela benigna: onicomadesis (caída de uñas 4-8 semanas después).',
+        txFirstLine: 'Sintomático: analgésicos (paracetamol o ibuprofeno), hidratación con líquidos fríos y dieta blanda no ácida.',
+        txAvoid: 'Evitar jugos cítricos, alimentos calientes/salados y antibióticos. No romper las vesículas.',
+        phases: [
+          'Pródromo (Días 1-2): Febrícula, irritabilidad y rechazo al alimento por inicio de enantema oral.',
+          'Pico del Exantema (Días 2-5): Úlceras dolorosas en boca + vesículas ovaladas en palmas, plantas y glúteos.',
+          'Resolución (Días 7-10): Resolución espontánea sin cicatrices (posible descamación leve palmoplantar u onicomadesis tardía).'
+        ],
+        curve: {
+          fever: [[30,115],[100,72],[180,80],[260,112],[360,118],[490,120]],
+          rashStart: 140, rashPeak: 240, rashEnd: 390,
+          takeaway: 'Febrícula breve; predominan el dolor oral y las vesículas ovaladas en palmas y plantas.'
+        },
+        oralCaption: 'Úlceras dolorosas con halo eritematoso en lengua, paladar y mucosa yugal (causan rechazo oral).',
+        skinCaption: 'Vesículas ovaladas grisáceas con halo rojo fino en piel gruesa de palmas y plantas.',
+        hotspots: [
+          { x: 160, y: 86, zone: 'Cavidad Oral', desc: 'Vesículas que se ulceran rápidamente en lengua, paladar y encías provocando odinofagia y rechazo al alimento.' },
+          { x: 56, y: 257, zone: 'Palmas de las Manos', desc: 'Vesículas ovaladas grisáceas con halo eritematoso en palmas y bordes laterales de los dedos.' },
+          { x: 128, y: 402, zone: 'Plantas de los Pies', desc: 'Lesiones vesiculares características en plantas y talones; suelen acompañarse de lesiones en zona del pañal.' }
+        ],
+        signs: ['Afecta palmas y plantas']
+      },
+      {
+        id: 'kawasaki',
+        name: 'Enfermedad de Kawasaki',
+        alias: 'Vasculitis Sistémica Aguda',
+        agent: 'Desconocido (respuesta inmune desregulada en niños genéticamente susceptibles)',
+        morphType: 'Polimorfo / Vascular',
+        morphColor: 'amber',
+        agePeak: '6 meses a 5 años (80% <5 años)',
+        season: 'Invierno y primavera',
+        transmission: 'NO es contagiosa. Es la principal causa de cardiopatía adquirida en niños en países desarrollados y México.',
+        whyFrequent: 'Vasculitis sistémica de vasos de mediano calibre con predilección crítica por las arterias coronarias.',
+        prodrome: 'Fiebre alta PERSISTENTE ≥ 5 días que NO responde bien a antipiréticos, acompañada de irritabilidad extrema.',
+        morphology: 'Exantema polimorfo (maculopapular, escarlatiniforme o multiforme), NUNCA vesicular ni ampolloso.',
+        distribution: 'Tronco, extremidades y acentuación marcada en región perineal (eritema del pañal con descamación temprana).',
+        pathognomonic: 'Criterios clínicos: Fiebre ≥ 5 días + ≥ 4 de 5: 1) Conjuntivitis bilateral NO purulenta, 2) Cambios orales (labios rojos fisurados, lengua en fresa), 3) Exantema polimorfo, 4) Edema/eritema palmoplantar, 5) Adenopatía cervical unilateral ≥ 1.5 cm.',
+        feverRelation: 'Fiebre alta persistente (≥ 5 días) que solo remite rápidamente tras administrar Inmunoglobulina IV.',
+        complication: 'Aneurismas de arterias coronarias (hasta 25% sin tratamiento; <5% si se trata antes del día 10).',
+        txFirstLine: 'URGENCIA HOSPITALARIA: Inmunoglobulina IV (IGIV 2 g/kg dosis única en 10-12 h) + Ácido Acetilsalicílico (AAS dosis antiinflamatoria → luego antiagregante). Ecocardiograma obligado.',
+        txAvoid: 'NO retrasar el tratamiento más allá del día 10 de fiebre. Es la ÚNICA exantemática pediátrica donde el AAS SÍ es pilar terapéutico.',
+        phases: [
+          'Fase Aguda (Días 1-10): Fiebre ≥ 5 días, ojos rojos sin pus, labios fisurados, lengua en fresa, exantema polimorfo y edema de manos/pies.',
+          'Fase Subaguda (Días 11-21): Cede la fiebre; inicia descamación periungueal en dedos, trombocitosis marcada y mayor riesgo de aneurismas coronarios.',
+          'Fase de Convalecencia (Semanas 4-8): Normalización de reactantes (VSG/PCR) y líneas de Beau en uñas.'
+        ],
+        curve: {
+          fever: [[30,110],[70,25],[150,22],[230,24],[310,26],[370,105],[490,118]],
+          rashStart: 120, rashPeak: 240, rashEnd: 380,
+          takeaway: 'Fiebre alta PERSISTENTE ≥ 5 días refractaria a antipiréticos + criterios mucocutáneos.'
+        },
+        oralCaption: 'Labios eritematosos y fisurados, lengua en fresa y conjuntivitis bilateral NO purulenta.',
+        skinCaption: 'Exantema polimorfo no vesicular + eritema y edema indurado de palmas y plantas.',
+        hotspots: [
+          { x: 144, y: 62, zone: 'Ojos (Conjuntivas)', desc: 'Inyección conjuntival bilateral NO purulenta (sin legañas) que respeta el limbo corneal.' },
+          { x: 160, y: 86, zone: 'Labios y Lengua', desc: 'Labios intensamente rojos, secos y fisurados + lengua en fresa y eritema orofaríngeo.' },
+          { x: 132, y: 118, zone: 'Cuello (Adenopatía)', desc: 'Adenopatía cervical unilateral ≥ 1.5 cm de diámetro (el criterio menos frecuente pero muy orientador).' },
+          { x: 56, y: 257, zone: 'Manos y Pies', desc: 'Eritema palmoplantar y edema indurado agudo; descamación periungueal en fase subaguda.' }
+        ],
+        signs: ['Fiebre ≥ 5 días + ojos rojos', 'Lengua en fresa', 'Afecta palmas y plantas']
+      },
+      {
+        id: 'mononucleosis',
+        name: 'Mononucleosis Infecciosa',
+        alias: 'Virus Epstein-Barr (VEB)',
+        morphType: 'Maculopapular',
+        morphColor: 'rose',
+        agePeak: 'Adolescentes y escolares mayores',
+        season: 'Todo el año',
+        transmission: 'Saliva ("enfermedad del beso"), compartir vasos o utensilios.',
+        whyFrequent: 'El VEB infecta linfocitos B y provoca una intensa proliferación de linfocitos T citotóxicos (linfocitos atípicos), causando cuadro faríngeo-ganglionar prolongado.',
+        prodrome: 'Fiebre, faringoamigdalitis exudativa severa, astenia intensa, adenopatías cervicales y hepatoesplenomegalia.',
+        morphology: 'Maculopapular eritematoso difuso (frecuentemente cobrizo/morbiliforme y pruriginoso).',
+        distribution: 'Tronco y extremidades. Ocurre solo en ~10% espontáneamente, pero en >80-90% si se prescribe amoxicilina/ampicilina.',
+        pathognomonic: 'Exantema maculopapular intenso desencadenado 7-10 días tras administrar AMOXICILINA o ampicilina por sospecha errónea de faringitis bacteriana. Edema palpebral (Signo de Hoagland).',
+        feverRelation: 'Fiebre prolongada (1-2 semanas) acompañada de faringitis exudativa y fatiga marcada.',
+        complication: 'Rotura esplénica (evitar deportes de contacto), obstrucción de vía aérea por hipertrofia amigdalina severa.',
+        txFirstLine: 'Soporte: reposo relativo, hidratación, analgésicos/antipiréticos. Corticoides solo si hay obstrucción inminente de vía aérea.',
+        txAvoid: 'EVITAR Amoxicilina/Ampicilina (desencadenan el exantema) y EVITAR deportes de contacto por 3-4 semanas por riesgo de rotura esplénica.',
+        phases: [
+          'Pródromo (Días 1-5): Fiebre, odinofagia con exudado amigdalino blanquecino, adenopatías cervicales y edema palpebral.',
+          'Pico del Exantema (Días 6-12): Si recibió amoxicilina, brota un exantema maculopapular intenso y pruriginoso en tronco y extremidades.',
+          'Resolución (Semanas 2-4): Resolución lenta de la astenia y la esplenomegalia.'
+        ],
+        curve: {
+          fever: [[30,110],[90,48],[180,42],[280,50],[370,75],[450,108],[490,116]],
+          rashStart: 200, rashPeak: 300, rashEnd: 430,
+          takeaway: 'Fiebre y faringitis exudativa prolongada; el exantema explota si se administra amoxicilina.'
+        },
+        oralCaption: 'Amigdalitis exudativa gruesa + petequias en unión de paladar duro y blando + edema palpebral.',
+        skinCaption: 'Exantema maculopapular confluente intenso (reacción medicamentosa transitoria a aminopenicilinas).',
+        hotspots: [
+          { x: 144, y: 60, zone: 'Párpados (Signo de Hoagland)', desc: 'Edema palpebral bilateral matutino temprano, muy orientador de infección por VEB.' },
+          { x: 160, y: 118, zone: 'Cuello y Amígdalas', desc: 'Faringoamigdalitis exudativa severa y adenopatías cervicales bilaterales (anteriores y posteriores).' },
+          { x: 182, y: 205, zone: 'Abdomen (Bazo / Hígado)', desc: 'Esplenomegalia palpable en >50% de los casos (contraindica deportes de contacto por riesgo de rotura).' },
+          { x: 160, y: 170, zone: 'Tronco', desc: 'Exantema maculopapular generalizado que aparece en >80% de los pacientes tratados erróneamente con amoxicilina.' }
+        ],
+        signs: ['Empeora con amoxicilina']
+      },
+      {
+        id: 'dengue',
+        name: 'Dengue',
+        alias: 'Flavivirus (DENV 1-4)',
+        morphType: 'Polimorfo / Vascular',
+        morphColor: 'amber',
+        agePeak: 'Escolares, adolescentes y adultos jóvenes',
+        season: 'Verano y época de lluvias (zonas endémicas de México)',
+        transmission: 'Picadura de mosquito Aedes aegypti (NO se transmite de persona a persona).',
+        whyFrequent: 'Alta endemia en gran parte de México. La respuesta inflamatoria vascular causa fuga capilar, trombocitopenia y el eritema característico en fase de recuperación.',
+        prodrome: 'Fase febril (2-7 días): fiebre alta súbita ("fiebre quebrantahuesos"), cefalea intensa, dolor retroocular, mialgias y artralgias.',
+        morphology: 'Eritema difuso confluente rojo intenso con pequeñas áreas redondeadas de piel sana ("Islas blancas en un mar rojo") y prurito intenso.',
+        distribution: 'Tronco, extremidades y a menudo palmas y plantas; puede acompañarse de petequias (Prueba de torniquete positiva).',
+        pathognomonic: '"Islas blancas en un mar rojo" (exantema de recuperación) + fiebre alta con dolor retroocular y datos de alarma (dolor abdominal intenso, vómito persistente, sangrado mucoso).',
+        feverRelation: 'Curva bifásica ("en silla de montar"): fiebre alta 3-5 días, desciende (fase crítica con riesgo de choque) y aparece el exantema de recuperación.',
+        complication: 'Dengue grave: choque hipovolémico por fuga plasmática, hemorragias graves y daño orgánico.',
+        txFirstLine: 'Hidratación oral abundante (o IV cristaloides si hay signos de alarma) y Paracetamol exclusivo para fiebre/dolor. Vigilancia estrecha de hematocrito y plaquetas.',
+        txAvoid: 'ESTRICTO: EVITAR AINEs (ibuprofeno, naproxeno, metamizol IM) y Ácido Acetilsalicílico por alto riesgo de hemorragia grave y gastritis erosiva.',
+        phases: [
+          'Fase Febril (Días 1-4): Fiebre alta súbita, cefalea, dolor retroocular y rubor facial transitorio.',
+          'Fase Crítica / Exantema (Días 5-7): Cae la fiebre (vigilar signos de alarma de choque) y brota el exantema rojo intenso con "islas blancas en un mar rojo".',
+          'Recuperación (Días 8-10): Prurito intenso en palmas/plantas y reabsorción gradual de líquidos.'
+        ],
+        curve: {
+          fever: [[30,115],[80,24],[160,28],[240,108],[310,75],[390,115],[490,120]],
+          rashStart: 250, rashPeak: 330, rashEnd: 450,
+          takeaway: 'Fiebre alta súbita → defervescencia (fase crítica) → exantema "islas blancas en un mar rojo".'
+        },
+        oralCaption: 'Dolor retroocular intenso; vigilar gingivorragia o epistaxis como signos de alarma.',
+        skinCaption: 'Eritema confluente rojo intenso salpicado de áreas redondas de piel normal ("islas blancas").',
+        hotspots: [
+          { x: 144, y: 62, zone: 'Región Retroocular', desc: 'Dolor retroocular intenso que empeora con los movimientos oculares (síntoma pivote de la fase febril).' },
+          { x: 160, y: 175, zone: 'Tronco ("Islas Blancas en Mar Rojo")', desc: 'Eritema difuso rojo brillante con zonas circulares de piel respetada, muy pruriginoso en fase de recuperación.' },
+          { x: 56, y: 257, zone: 'Palmas y Plantas', desc: 'Prurito intenso palmoplantar frecuente durante la fase de recuperación.' },
+          { x: 160, y: 215, zone: 'Abdomen (Vigilancia de Alarma)', desc: 'El dolor abdominal intenso y continuo es el principal signo de alarma de fuga plasmática y dengue grave.' }
+        ],
+        signs: ['Islas blancas en mar rojo', 'Afecta palmas y plantas']
+      }
+    ];
+
+    /* =======================================================================
+       ESTADO DE LA APLICACIÓN
+    ======================================================================= */
+    const state = {
+      activeDiseaseId: 'sarampion',
+      activePhase: 1, // 0: Pródromo, 1: Pico, 2: Resolución
+      activeClinicalTab: 'why',
+      activeHotspotIndex: 0,
+      selectedSigns: new Set(),
+      matrixFilter: 'Todos'
+    };
+
+    const colorBadgeMap = {
+      rose: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+      orange: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
+      cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40',
+      fuchsia: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/40',
+      amber: 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+    };
+
+    const dotColorMap = {
+      rose: 'bg-rose-500',
+      orange: 'bg-orange-400',
+      cyan: 'bg-cyan-400',
+      fuchsia: 'bg-fuchsia-400',
+      amber: 'bg-amber-400'
+    };
+
+    /* =======================================================================
+       NAVEGACIÓN ENTRE MÓDULOS
+    ======================================================================= */
+    function switchModule(moduleId) {
+      document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(moduleId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === moduleId;
+        const num = btn.querySelector('span');
+        if (active) {
+          btn.className = 'tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-cyan-500/15 text-cyan-300 border-cyan-500/50';
+          num.className = 'w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold';
+        } else {
+          btn.className = 'tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white';
+          num.className = 'w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold';
+        }
+      });
+    }
+
+    function jumpToDisease(diseaseId) {
+      state.activeDiseaseId = diseaseId;
+      state.activePhase = 1;
+      state.activeHotspotIndex = 0;
+      document.getElementById('phase-slider').value = 1;
+      switchModule('mod-atlas');
+      renderAtlas();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =======================================================================
+       MÓDULO 1: ATLAS ANATÓMICO INTERACTIVO
+    ======================================================================= */
+    function renderDiseaseSelector() {
+      const grid = document.getElementById('disease-selector-grid');
+      grid.innerHTML = diseases.map(d => {
+        const active = d.id === state.activeDiseaseId;
+        return `
+          <button type="button" onclick="selectDisease('${d.id}')" class="p-3 rounded-xl text-left border transition-all ${active ? 'bg-cyan-500/15 border-cyan-400 text-white shadow-md' : 'bg-[#0d1117] border-[#2a323d] text-gray-300 hover:bg-[#1f2630] hover:text-white'}">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="w-2.5 h-2.5 rounded-full ${dotColorMap[d.morphColor]} shrink-0"></span>
+              <span class="text-[10px] font-semibold text-gray-400 truncate">${d.morphType}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-bold leading-tight">${d.name}</div>
+            <div class="text-[11px] text-gray-400 truncate mt-0.5">${d.alias}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDisease(id) {
+      state.activeDiseaseId = id;
+      state.activePhase = 1;
+      state.activeHotspotIndex = 0;
+      document.getElementById('phase-slider').value = 1;
+      renderAtlas();
+    }
+
+    function setPhase(phaseVal) {
+      state.activePhase = parseInt(phaseVal, 10);
+      document.getElementById('phase-slider').value = state.activePhase;
+      renderAtlas();
+    }
+
+    function setClinicalTab(tab) {
+      state.activeClinicalTab = tab;
+      document.querySelectorAll('.ctab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-ctab') === tab;
+        btn.className = active
+          ? 'ctab-btn py-3.5 px-3 text-xs sm:text-sm font-bold text-cyan-300 border-b-2 border-cyan-400 bg-[#161b22] transition'
+          : 'ctab-btn py-3.5 px-3 text-xs sm:text-sm font-bold text-gray-400 border-b-2 border-transparent hover:text-white transition';
+      });
+      renderClinicalPanel();
+    }
+
+    function selectHotspot(index) {
+      state.activeHotspotIndex = index;
+      const d = diseases.find(x => x.id === state.activeDiseaseId);
+      const h = d.hotspots[index] || d.hotspots[0];
+      document.getElementById('hotspot-zone-title').textContent = h.zone;
+      document.getElementById('hotspot-zone-desc').textContent = h.desc;
+      renderHotspotsSVG(d);
+    }
+
+    function renderAtlas() {
+      const d = diseases.find(x => x.id === state.activeDiseaseId);
+      renderDiseaseSelector();
+
+      // Encabezado del modelo
+      const badge = document.getElementById('atlas-disease-badge');
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide mb-1 border ${colorBadgeMap[d.morphColor]}`;
+      badge.textContent = `${d.morphType} · ${d.alias}`;
+      document.getElementById('atlas-disease-title').textContent = d.name;
+      document.getElementById('atlas-disease-agent').textContent = d.agent;
+
+      const phaseNames = ['1. Pródromo', '2. Pico del Exantema', '3. Resolución'];
+      document.getElementById('atlas-phase-pill').textContent = phaseNames[state.activePhase];
+      document.getElementById('timeline-label').textContent = phaseNames[state.activePhase];
+      document.getElementById('phase-description').textContent = d.phases[state.activePhase];
+
+      // Render SVG del exantema en el niño
+      renderChildRashSVG(d, state.activePhase);
+      renderHotspotsSVG(d);
+      selectHotspot(state.activeHotspotIndex);
+
+      // Render Zooms
+      renderOralZoomSVG(d);
+      renderSkinZoomSVG(d);
+      document.getElementById('oral-zoom-caption').textContent = d.oralCaption;
+      document.getElementById('skin-zoom-caption').textContent = d.skinCaption;
+
+      // Render Curva Fiebre vs Exantema
+      renderFeverChartSVG(d, state.activePhase);
+      document.getElementById('curve-key-takeaway').textContent = d.curve.takeaway;
+
+      // Render Panel Clínico
+      renderClinicalPanel();
+    }
+
+    /* Generador de puntos determinístico para que el exantema luzca orgánico y consistente */
+    function makeDots(points, r, color, opacity = 0.85) {
+      return points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" opacity="${opacity}"/>`).join('');
+    }
+
+    function renderChildRashSVG(d, phase) {
+      const layer = document.getElementById('rash-layer');
+      const opacityFactor = phase === 0 ? 0.15 : (phase === 1 ? 1 : 0.42);
+      let svg = '';
+
+      if (d.id === 'sarampion') {
+        const faceDots = [[132,56],[140,74],[150,52],[168,54],[182,70],[126,68],[194,68],[155,78],[172,80],[135,84],[185,82]];
+        const trunkDots = [[132,140],[146,148],[162,142],[178,146],[190,152],[138,166],[154,162],[170,168],[186,174],[130,188],[148,192],[166,188],[184,196],[140,212],[158,214],[176,210],[190,218]];
+        const limbDots = [[102,165],[88,188],[218,165],[232,188],[134,295],[142,330],[182,295],[188,330]];
+        if (phase === 0) {
+          svg = `<circle cx="144" cy="64" r="5" fill="#ef4444" opacity="0.45"/><circle cx="176" cy="64" r="5" fill="#ef4444" opacity="0.45"/>`;
+        } else {
+          const col = phase === 2 ? '#a16207' : '#e11d48';
+          svg = makeDots(faceDots, 3.6, col, opacityFactor) + makeDots(trunkDots, 4.2, col, opacityFactor) + makeDots(limbDots, 3.2, col, opacityFactor);
+        }
+      } else if (d.id === 'escarlatina') {
+        if (phase > 0) {
+          svg = `
+            <path d="M 118 128 L 202 128 L 196 232 L 124 232 Z" fill="url(#sandpaperPattern)" opacity="${opacityFactor}"/>
+            <path d="M 118 134 L 74 198 L 86 206 L 122 162 Z" fill="url(#sandpaperPattern)" opacity="${opacityFactor}"/>
+            <path d="M 202 134 L 246 198 L 234 206 L 198 162 Z" fill="url(#sandpaperPattern)" opacity="${opacityFactor}"/>
+            <!-- Mejillas rojas con palidez peribucal (Filatov) -->
+            <ellipse cx="135" cy="74" rx="11" ry="9" fill="#e11d48" opacity="${0.55 * opacityFactor}"/>
+            <ellipse cx="185" cy="74" rx="11" ry="9" fill="#e11d48" opacity="${0.55 * opacityFactor}"/>
+            <!-- Líneas de Pastia en pliegues antecubitales -->
+            <line x1="78" y1="194" x2="94" y2="203" stroke="#9f1239" stroke-width="3" stroke-linecap="round" opacity="${opacityFactor}"/>
+            <line x1="242" y1="194" x2="226" y2="203" stroke="#9f1239" stroke-width="3" stroke-linecap="round" opacity="${opacityFactor}"/>
+          `;
+        }
+      } else if (d.id === 'rubeola') {
+        const dots = [[138,60],[178,62],[152,78],[168,78],[136,146],[158,152],[182,148],[144,174],[168,176],[186,184],[136,204],[160,206],[180,210],[100,170],[220,170]];
+        svg = phase === 0
+          ? `<circle cx="115" cy="76" r="5" fill="#f43f5e" opacity="0.6"/><circle cx="205" cy="76" r="5" fill="#f43f5e" opacity="0.6"/>`
+          : makeDots(dots, 2.5, '#fb7185', 0.75 * opacityFactor);
+      } else if (d.id === 'eritema') {
+        if (phase > 0) {
+          svg = `
+            <!-- Signo de la bofetada en mejillas -->
+            <ellipse cx="135" cy="75" rx="13" ry="10" fill="#e11d48" opacity="${0.85 * opacityFactor}"/>
+            <ellipse cx="185" cy="75" rx="13" ry="10" fill="#e11d48" opacity="${0.85 * opacityFactor}"/>
+            <!-- Patrón reticular en encaje en brazos y tronco -->
+            <path d="M 118 134 L 74 198 L 86 206 L 122 162 Z" fill="url(#lacePattern)" opacity="${opacityFactor}"/>
+            <path d="M 202 134 L 246 198 L 234 206 L 198 162 Z" fill="url(#lacePattern)" opacity="${opacityFactor}"/>
+            <rect x="128" y="140" width="64" height="86" rx="10" fill="url(#lacePattern)" opacity="${0.85 * opacityFactor}"/>
+          `;
+        }
+      } else if (d.id === 'roseola') {
+        if (phase > 0) {
+          // Respeta cara, concentrado en tronco y cuello
+          const trunk = [[148,120],[172,120],[134,142],[150,146],[166,142],[184,148],[140,164],[158,168],[176,164],[188,172],[134,186],[152,190],[170,188],[184,194],[144,210],[162,212],[178,208]];
+          svg = makeDots(trunk, 2.6, '#fb7185', 0.8 * opacityFactor);
+        }
+      } else if (d.id === 'varicela') {
+        // Cielo estrellado: mezcla de máculas rojas, vesículas cyan y costras cafés
+        const macules = [[140,148],[178,158],[148,195],[184,210],[135,288]];
+        const vesicles = [[156,38],[172,42],[134,62],[156,156],[168,178],[138,176],[186,184],[160,212],[95,176],[222,180]];
+        const crusts = [[144,44],[162,138],[180,144],[130,206],[174,196]];
+        if (phase === 0) {
+          svg = makeDots([[156,38],[160,155]], 3, '#f43f5e', 0.8);
+        } else if (phase === 1) {
+          svg = makeDots(macules, 3.2, '#f43f5e', 0.85) +
+                vesicles.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#f43f5e" opacity="0.7"/><circle cx="${x}" cy="${y}" r="2.3" fill="#67e8f9" stroke="#ffffff" stroke-width="0.7"/>`).join('') +
+                makeDots(crusts, 3.2, '#78350f', 0.9);
+        } else {
+          svg = makeDots([...macules, ...vesicles, ...crusts], 3.2, '#78350f', 0.85);
+        }
+      } else if (d.id === 'manopieboca') {
+        if (phase > 0) {
+          const lesions = [[54,254],[60,262],[262,254],[268,262],[124,400],[134,404],[188,400],[198,404],[155,88],[165,88]];
+          svg = lesions.map(([x,y]) => `<ellipse cx="${x}" cy="${y}" rx="4.2" ry="2.8" fill="#f43f5e" opacity="${0.8 * opacityFactor}"/><ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.4" fill="#bae6fd" opacity="${opacityFactor}"/>`).join('');
+        }
+      } else if (d.id === 'kawasaki') {
+        svg = `
+          <!-- Conjuntivitis bilateral no purulenta -->
+          <circle cx="144" cy="64" r="5.5" fill="#ef4444" opacity="0.55"/>
+          <circle cx="176" cy="64" r="5.5" fill="#ef4444" opacity="0.55"/>
+          <!-- Labios rojos fisurados -->
+          <path d="M 147 86 Q 160 94 173 86" fill="none" stroke="#dc2626" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Eritema palmoplantar -->
+          <ellipse cx="56" cy="257" rx="11" ry="13" fill="#e11d48" opacity="${0.65 * opacityFactor}"/>
+          <ellipse cx="264" cy="257" rx="11" ry="13" fill="#e11d48" opacity="${0.65 * opacityFactor}"/>
+          <ellipse cx="128" cy="402" rx="17" ry="9" fill="#e11d48" opacity="${0.65 * opacityFactor}"/>
+          <ellipse cx="192" cy="402" rx="17" ry="9" fill="#e11d48" opacity="${0.65 * opacityFactor}"/>
+          <!-- Exantema polimorfo en tronco -->
+          ${phase > 0 ? makeDots([[136,148],[156,154],[178,150],[146,178],[170,182],[186,196],[138,208],[160,214]], 5, '#f43f5e', 0.65 * opacityFactor) : ''}
+        `;
+      } else if (d.id === 'mononucleosis') {
+        const dots = [[134,144],[148,150],[164,146],[180,152],[138,168],[156,172],[174,168],[188,178],[132,192],[150,196],[168,194],[184,202],[144,214],[164,216],[94,180],[226,180]];
+        svg = `
+          <!-- Edema palpebral -->
+          <ellipse cx="144" cy="62" rx="8" ry="4" fill="#fca5a5" opacity="0.45"/>
+          <ellipse cx="176" cy="62" rx="8" ry="4" fill="#fca5a5" opacity="0.45"/>
+          ${phase > 0 ? makeDots(dots, 4, '#e11d48', 0.8 * opacityFactor) : ''}
+        `;
+      } else if (d.id === 'dengue') {
+        if (phase > 0) {
+          svg = `
+            <path d="M 118 128 L 202 128 L 196 232 L 124 232 Z" fill="url(#denguePattern)" opacity="${opacityFactor}"/>
+            <path d="M 118 134 L 74 198 L 86 206 L 122 162 Z" fill="url(#denguePattern)" opacity="${opacityFactor}"/>
+            <path d="M 202 134 L 246 198 L 234 206 L 198 162 Z" fill="url(#denguePattern)" opacity="${opacityFactor}"/>
+            <path d="M 124 260 L 118 386 L 143 386 L 154 266 Z" fill="url(#denguePattern)" opacity="${0.85 * opacityFactor}"/>
+            <path d="M 196 260 L 202 386 L 177 386 L 166 266 Z" fill="url(#denguePattern)" opacity="${0.85 * opacityFactor}"/>
+          `;
+        }
+      }
+
+      layer.innerHTML = svg;
+    }
+
+    function renderHotspotsSVG(d) {
+      const layer = document.getElementById('hotspots-layer');
+      layer.innerHTML = d.hotspots.map((h, idx) => {
+        const isSelected = idx === state.activeHotspotIndex;
+        return `
+          <g class="hotspot-group" onclick="selectHotspot(${idx})">
+            <circle cx="${h.x}" cy="${h.y}" r="11" fill="none" stroke="${isSelected ? '#22d3ee' : '#38bdf8'}" stroke-width="2" class="hotspot-ring"/>
+            <circle cx="${h.x}" cy="${h.y}" r="${isSelected ? 7.5 : 6}" fill="${isSelected ? '#22d3ee' : '#0ea5e9'}" stroke="#000000" stroke-width="2" class="hotspot-core"/>
+            <text x="${h.x}" y="${h.y + 3}" text-anchor="middle" fill="#000000" font-size="8" font-weight="800">${idx + 1}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderOralZoomSVG(d) {
+      const svg = document.getElementById('oral-zoom-svg');
+      // Base de boca abierta estilizada
+      let inner = `
+        <rect width="180" height="120" rx="10" fill="#161b22"/>
+        <ellipse cx="90" cy="62" rx="56" ry="38" fill="#7f1d1d" stroke="#fca5a5" stroke-width="4"/>
+        <path d="M 55 82 Q 90 58 125 82 Q 90 100 55 82 Z" fill="#ef4444"/>
+      `;
+      if (d.id === 'sarampion') {
+        inner += `<circle cx="48" cy="58" r="2.5" fill="#ffffff"/><circle cx="54" cy="52" r="2" fill="#e0f2fe"/><circle cx="52" cy="64" r="2.2" fill="#ffffff"/><circle cx="132" cy="58" r="2.5" fill="#ffffff"/><circle cx="126" cy="52" r="2" fill="#e0f2fe"/>`;
+      } else if (d.id === 'escarlatina' || d.id === 'kawasaki') {
+        inner += `<path d="M 55 82 Q 90 56 125 82 Q 90 102 55 82 Z" fill="#dc2626"/>` +
+          makeDots([[75,78],[85,74],[95,74],[105,78],[82,84],[92,86],[100,83]], 1.8, '#fecdd3', 0.95);
+        if (d.id === 'kawasaki') {
+          inner += `<ellipse cx="90" cy="62" rx="56" ry="38" fill="none" stroke="#dc2626" stroke-width="6" stroke-dasharray="10 3"/>`;
+        }
+      } else if (d.id === 'eritema') {
+        inner = `
+          <rect width="180" height="120" rx="10" fill="#161b22"/>
+          <circle cx="90" cy="60" r="46" fill="#f3cfa7"/>
+          <ellipse cx="64" cy="68" rx="16" ry="12" fill="#e11d48" opacity="0.88"/>
+          <ellipse cx="116" cy="68" rx="16" ry="12" fill="#e11d48" opacity="0.88"/>
+          <circle cx="74" cy="48" r="3.5" fill="#1e293b"/><circle cx="106" cy="48" r="3.5" fill="#1e293b"/>
+          <path d="M 78 82 Q 90 90 102 82" fill="none" stroke="#9a5c5c" stroke-width="2.5"/>
+        `;
+      } else if (d.id === 'manopieboca' || d.id === 'varicela') {
+        inner += `<circle cx="72" cy="76" r="5" fill="#fef08a" stroke="#ef4444" stroke-width="2"/><circle cx="106" cy="74" r="4.5" fill="#fef08a" stroke="#ef4444" stroke-width="2"/><circle cx="90" cy="42" r="4" fill="#fef08a" stroke="#ef4444" stroke-width="2"/>`;
+      } else if (d.id === 'mononucleosis') {
+        inner += `<ellipse cx="62" cy="54" rx="12" ry="16" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/><ellipse cx="118" cy="54" rx="12" ry="16" fill="#f8fafc" stroke="#ef4444" stroke-width="2"/>`;
+      } else if (d.id === 'rubeola' || d.id === 'roseola') {
+        inner += makeDots([[78,42],[88,38],[98,40],[106,45]], 2.2, '#fda4af', 0.95);
+      } else if (d.id === 'dengue') {
+        inner = `
+          <rect width="180" height="120" rx="10" fill="#161b22"/>
+          <circle cx="90" cy="60" r="44" fill="#f3cfa7"/>
+          <circle cx="72" cy="54" r="10" fill="#ef4444" opacity="0.35"/><circle cx="108" cy="54" r="10" fill="#ef4444" opacity="0.35"/>
+          <circle cx="72" cy="54" r="4" fill="#1e293b"/><circle cx="108" cy="54" r="4" fill="#1e293b"/>
+          <text x="90" y="96" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700">Dolor Retroocular</text>
+        `;
+      }
+      svg.innerHTML = inner;
+    }
+
+    function renderSkinZoomSVG(d) {
+      const svg = document.getElementById('skin-zoom-svg');
+      let inner = `<rect width="180" height="120" rx="10" fill="#f3cfa7"/>`;
+
+      if (d.id === 'sarampion' || d.id === 'mononucleosis') {
+        inner += makeDots([[35,35],[52,42],[44,58],[85,30],[98,45],[110,36],[135,55],[145,70],[72,82],[90,76],[118,86],[40,92],[148,30]], 11, '#e11d48', 0.78);
+      } else if (d.id === 'escarlatina') {
+        inner += `<rect width="180" height="120" rx="10" fill="url(#sandpaperPattern)"/>`;
+      } else if (d.id === 'rubeola' || d.id === 'roseola') {
+        inner += makeDots([[30,30],[65,28],[105,36],[145,32],[45,62],[88,60],[130,68],[35,92],[78,94],[118,90],[152,96]], 5.5, '#fb7185', 0.85);
+      } else if (d.id === 'eritema') {
+        inner += `<rect width="180" height="120" rx="10" fill="url(#lacePattern)"/>`;
+      } else if (d.id === 'varicela') {
+        inner += `
+          <circle cx="42" cy="40" r="10" fill="#f43f5e" opacity="0.8"/>
+          <circle cx="95" cy="45" r="13" fill="#f43f5e" opacity="0.75"/><circle cx="95" cy="45" r="7" fill="#67e8f9" stroke="#ffffff" stroke-width="1.5"/>
+          <circle cx="142" cy="52" r="9" fill="#78350f"/>
+          <circle cx="58" cy="88" r="12" fill="#f43f5e" opacity="0.75"/><circle cx="58" cy="88" r="6" fill="#fef08a"/>
+          <circle cx="122" cy="88" r="11" fill="#78350f"/>
+        `;
+      } else if (d.id === 'manopieboca') {
+        inner += `
+          <ellipse cx="55" cy="45" rx="16" ry="9" fill="#f43f5e" opacity="0.8"/><ellipse cx="55" cy="45" rx="10" ry="5" fill="#bae6fd"/>
+          <ellipse cx="125" cy="72" rx="18" ry="10" fill="#f43f5e" opacity="0.8"/><ellipse cx="125" cy="72" rx="11" ry="5.5" fill="#bae6fd"/>
+        `;
+      } else if (d.id === 'dengue') {
+        inner += `<rect width="180" height="120" rx="10" fill="url(#denguePattern)"/>`;
+      } else if (d.id === 'kawasaki') {
+        inner += makeDots([[45,45],[95,55],[138,42],[72,85],[125,88]], 14, '#e11d48', 0.65);
+      }
+      svg.innerHTML = inner;
+    }
+
+    function renderFeverChartSVG(d, phase) {
+      const svg = document.getElementById('fever-chart-svg');
+      const pts = d.curve.fever.map(p => `${p[0]},${p[1]}`).join(' ');
+      const rStart = d.curve.rashStart;
+      const rPeak = d.curve.rashPeak;
+      const rEnd = d.curve.rashEnd;
+      const phaseX = phase === 0 ? 110 : (phase === 1 ? 265 : 420);
+
+      svg.innerHTML = `
+        <!-- Líneas de referencia de temperatura -->
+        <line x1="30" y1="25" x2="500" y2="25" stroke="#2a323d" stroke-dasharray="4 4"/>
+        <line x1="30" y1="72" x2="500" y2="72" stroke="#2a323d" stroke-dasharray="4 4"/>
+        <line x1="30" y1="120" x2="500" y2="120" stroke="#30363d"/>
+        <text x="4" y="29" fill="#9ca3af" font-size="9">40°C</text>
+        <text x="4" y="76" fill="#9ca3af" font-size="9">38°C</text>
+        <text x="4" y="123" fill="#9ca3af" font-size="9">36.5°</text>
+
+        <!-- Área de Exantema -->
+        <path d="M ${rStart} 120 Q ${rPeak} 35 ${rEnd} 120 Z" fill="#f43f5e" opacity="0.28" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="${rPeak}" y="112" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">EXANTEMA</text>
+
+        <!-- Curva de Fiebre -->
+        <polyline points="${pts}" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Indicador de Fase Actual -->
+        <line x1="${phaseX}" y1="10" x2="${phaseX}" y2="132" stroke="#22d3ee" stroke-width="2" stroke-dasharray="3 3"/>
+        <circle cx="${phaseX}" cy="12" r="4" fill="#22d3ee"/>
+
+        <!-- Etiquetas eje X -->
+        <text x="110" y="145" text-anchor="middle" fill="${phase === 0 ? '#22d3ee' : '#9ca3af'}" font-size="10" font-weight="${phase === 0 ? '700' : '500'}">1. Pródromo</text>
+        <text x="265" y="145" text-anchor="middle" fill="${phase === 1 ? '#22d3ee' : '#9ca3af'}" font-size="10" font-weight="${phase === 1 ? '700' : '500'}">2. Pico Exantema</text>
+        <text x="420" y="145" text-anchor="middle" fill="${phase === 2 ? '#22d3ee' : '#9ca3af'}" font-size="10" font-weight="${phase === 2 ? '700' : '500'}">3. Resolución</text>
+      `;
+    }
+
+    function renderClinicalPanel() {
+      const d = diseases.find(x => x.id === state.activeDiseaseId);
+      const box = document.getElementById('clinical-tab-content');
+
+      if (state.activeClinicalTab === 'why') {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Agente Etiológico</div>
+              <p class="text-sm text-white font-semibold mt-1">${d.agent}</p>
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Grupo Etario Pico</div>
+              <p class="text-sm text-white font-semibold mt-1">${d.agePeak}</p>
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Estacionalidad</div>
+              <p class="text-sm text-gray-200 mt-1">${d.season}</p>
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-400">Vía de Transmisión</div>
+              <p class="text-sm text-gray-200 mt-1">${d.transmission}</p>
+            </div>
+          </div>
+          <div class="bg-[#0d1117] border border-cyan-500/30 rounded-xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1">¿Por qué ocurre más frecuente? (Fisiopatología y Epidemiología)</div>
+            <p class="text-sm text-gray-200 leading-relaxed">${d.whyFrequent}</p>
+          </div>
+        `;
+      } else if (state.activeClinicalTab === 'dx') {
+        box.innerHTML = `
+          <div class="bg-[#0d1117] border border-amber-500/35 rounded-xl p-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Signo Patognomónico / Clave Diagnóstica</div>
+            <p class="text-sm text-white font-semibold leading-relaxed">${d.pathognomonic}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-1">Pródromo</div>
+              <p class="text-sm text-gray-200 leading-relaxed">${d.prodrome}</p>
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-1">Morfología Exacta</div>
+              <p class="text-sm text-gray-200 leading-relaxed">${d.morphology}</p>
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">Distribución y Progresión</div>
+              <p class="text-sm text-gray-200 leading-relaxed">${d.distribution}</p>
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-purple-400 mb-1">Complicación Principal</div>
+              <p class="text-sm text-gray-200 leading-relaxed">${d.complication}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="bg-[#0d1117] border border-emerald-500/35 rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tratamiento de Primera Línea y Soporte</div>
+            <p class="text-sm text-gray-100 leading-relaxed">${d.txFirstLine}</p>
+          </div>
+          <div class="bg-[#0d1117] border border-red-500/40 rounded-xl p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-red-400">Alertas Críticas: QUÉ EVITAR</div>
+            <p class="text-sm text-red-100 leading-relaxed">${d.txAvoid}</p>
+          </div>
+        `;
+      }
+    }
+
+    /* =======================================================================
+       MÓDULO 2: IDENTIFICADOR RÁPIDO POR SIGNOS CLAVE
+    ======================================================================= */
+    const allSignChips = [
+      'Fiebre cae al salir exantema',
+      'Afecta palmas y plantas',
+      'Polimorfismo (cielo estrellado)',
+      'Piel en papel de lija',
+      'Signo de la bofetada',
+      'Manchas de Koplik',
+      'Lengua en fresa',
+      'Adenopatías retroauriculares',
+      'Fiebre ≥ 5 días + ojos rojos',
+      'Islas blancas en mar rojo',
+      'Empeora con amoxicilina',
+      'Progresión cefalocaudal'
+    ];
+
+    function toggleSignChip(sign) {
+      if (state.selectedSigns.has(sign)) {
+        state.selectedSigns.delete(sign);
+      } else {
+        state.selectedSigns.add(sign);
+      }
+      renderSignIdentifier();
+    }
+
+    function clearSignFilters() {
+      state.selectedSigns.clear();
+      renderSignIdentifier();
+    }
+
+    function renderSignIdentifier() {
+      const chipsBox = document.getElementById('sign-chips-container');
+      chipsBox.innerHTML = allSignChips.map(sign => {
+        const active = state.selectedSigns.has(sign);
+        return `
+          <button type="button" onclick="toggleSignChip('${sign}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${active ? 'bg-cyan-500 text-black border-cyan-400 shadow' : 'bg-[#0d1117] text-gray-300 border-[#2a323d] hover:border-cyan-500/50 hover:text-white'}">
+            ${active ? '✓ ' : ''}${sign}
+          </button>
+        `;
+      }).join('');
+
+      const activeList = Array.from(state.selectedSigns);
+      const matches = activeList.length === 0
+        ? diseases
+        : diseases.filter(d => activeList.every(s => d.signs.includes(s)));
+
+      const resBox = document.getElementById('sign-results-container');
+      if (matches.length === 0) {
+        resBox.innerHTML = `<div class="col-span-full bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 text-center text-sm text-gray-400">Ninguna enfermedad reúne esa combinación exacta de signos simultáneamente. Prueba desactivar un filtro.</div>`;
+        return;
+      }
+
+      resBox.innerHTML = matches.map(d => `
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-cyan-500/40 transition">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${colorBadgeMap[d.morphColor]}">${d.morphType}</span>
+              <span class="text-xs text-gray-400">${d.alias}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-white">${d.name}</h3>
+            <p class="text-xs text-gray-300 leading-relaxed"><strong class="text-amber-300">Clave:</strong> ${d.pathognomonic}</p>
+            <p class="text-xs text-gray-400 leading-relaxed"><strong class="text-cyan-300">Fiebre:</strong> ${d.feverRelation}</p>
+          </div>
+          <button type="button" onclick="jumpToDisease('${d.id}')" class="w-full py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 hover:text-black text-cyan-300 border border-cyan-500/40 text-xs font-bold transition">
+            Ver en el modelo del niño →
+          </button>
+        </div>
+      `).join('');
+    }
+
+    /* =======================================================================
+       MÓDULO 3: COMPARADOR CARA A CARA (1 vs 1)
+    ======================================================================= */
+    function initCompareSelects() {
+      const selA = document.getElementById('compare-a');
+      const selB = document.getElementById('compare-b');
+      const opts = diseases.map(d => `<option value="${d.id}">${d.name} (${d.alias})</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.value = 'sarampion';
+      selB.value = 'rubeola';
+      renderComparison();
+    }
+
+    function setComparePair(idA, idB) {
+      document.getElementById('compare-a').value = idA;
+      document.getElementById('compare-b').value = idB;
+      renderComparison();
+    }
+
+    function renderComparison() {
+      const a = diseases.find(d => d.id === document.getElementById('compare-a').value);
+      const b = diseases.find(d => d.id === document.getElementById('compare-b').value);
+      const rows = [
+        { label: 'Agente Etiológico', va: a.agent, vb: b.agent },
+        { label: 'Relación Fiebre - Exantema', va: a.feverRelation, vb: b.feverRelation },
+        { label: 'Morfología y Distribución', va: `${a.morphology} ${a.distribution}`, vb: `${b.morphology} ${b.distribution}` },
+        { label: 'Signo Clave / Patognomónico', va: a.pathognomonic, vb: b.pathognomonic },
+        { label: 'Edad más Frecuente', va: a.agePeak, vb: b.agePeak },
+        { label: 'Complicación Principal', va: a.complication, vb: b.complication },
+        { label: 'Tratamiento', va: a.txFirstLine, vb: b.txFirstLine },
+        { label: 'Qué Evitar (Alerta)', va: a.txAvoid, vb: b.txAvoid }
+      ];
+
+      document.getElementById('compare-output').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 bg-[#000000] border-b border-[#2a323d] p-4 gap-3 items-center">
+          <div class="md:col-span-3 text-xs font-bold uppercase tracking-wider text-gray-400">Criterio Clínico</div>
+          <div class="md:col-span-4 flex items-center justify-between gap-2">
+            <span class="text-base font-extrabold text-cyan-300">${a.name}</span>
+            <button type="button" onclick="jumpToDisease('${a.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">Ver modelo</button>
+          </div>
+          <div class="md:col-span-5 flex items-center justify-between gap-2">
+            <span class="text-base font-extrabold text-amber-300">${b.name}</span>
+            <button type="button" onclick="jumpToDisease('${b.id}')" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Ver modelo</button>
+          </div>
+        </div>
+        <div class="divide-y divide-[#2a323d]">
+          ${rows.map(r => `
+            <div class="grid grid-cols-1 md:grid-cols-12 p-4 gap-3 text-xs sm:text-sm hover:bg-[#1f2630]/50 transition">
+              <div class="md:col-span-3 font-bold text-gray-300">${r.label}</div>
+              <div class="md:col-span-4 text-gray-200 leading-relaxed bg-[#0d1117] md:bg-transparent p-3 md:p-0 rounded-lg">${r.va}</div>
+              <div class="md:col-span-5 text-gray-200 leading-relaxed bg-[#0d1117] md:bg-transparent p-3 md:p-0 rounded-lg">${r.vb}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =======================================================================
+       MÓDULO 4: MATRIZ MAESTRA DE RESUMEN RÁPIDO
+    ======================================================================= */
+    function renderMatrix() {
+      const types = ['Todos', 'Maculopapular', 'Micropapular / Lija', 'Vesicular', 'Reticular / Encaje', 'Polimorfo / Vascular'];
+      document.getElementById('matrix-filters').innerHTML = types.map(t => `
+        <button type="button" onclick="setMatrixFilter('${t}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${state.matrixFilter === t ? 'bg-cyan-500 text-black border-cyan-400' : 'bg-[#0d1117] text-gray-300 border-[#2a323d] hover:text-white'}">
+          ${t}
+        </button>
+      `).join('');
+
+      const list = state.matrixFilter === 'Todos' ? diseases : diseases.filter(d => d.morphType === state.matrixFilter);
+      document.getElementById('matrix-tbody').innerHTML = list.map(d => `
+        <tr class="hover:bg-[#1f2630]/60 transition">
+          <td class="p-3.5">
+            <button type="button" onclick="jumpToDisease('${d.id}')" class="text-left group">
+              <div class="font-bold text-white group-hover:text-cyan-300 transition">${d.name}</div>
+              <div class="text-[11px] text-gray-400">${d.alias}</div>
+            </button>
+          </td>
+          <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${colorBadgeMap[d.morphColor]}">${d.morphType}</span></td>
+          <td class="p-3.5 text-gray-200">${d.feverRelation}</td>
+          <td class="p-3.5 text-amber-200 font-medium">${d.pathognomonic}</td>
+          <td class="p-3.5 text-gray-300">${d.agePeak}</td>
+          <td class="p-3.5 text-emerald-200">${d.txFirstLine}</td>
+        </tr>
+      `).join('');
+    }
+
+    function setMatrixFilter(type) {
+      state.matrixFilter = type;
+      renderMatrix();
+    }
+
+    /* =======================================================================
+       INICIALIZACIÓN
+    ======================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAtlas();
+      renderSignIdentifier();
+      initCompareSelects();
+      renderMatrix();
+    });
+  </script>
+</body>
+</html>

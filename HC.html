@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pediatría Clínica Interactiva | Historia Clínica Pediátrica (NOM-004)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#000000',
+            canvas: '#0d1117',
+            surface: '#161b22',
+            surfaceHover: '#1f2630',
+            borderDark: '#2a323d',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos base de alto contraste y scroll natural (sin elementos fixed/sticky en headers) */
+    body {
+      background-color: #0d1117;
+      color: #f0f6fc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    /* Animación suave para paneles */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Scrollbar discreta para paneles internos */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1117;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #30363d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #484f58;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ===================================================================== -->
+  <!-- BANNER PRINCIPAL (Fondo negro sólido #000000, scroll natural)         -->
+  <!-- ===================================================================== -->
+  <header class="w-full bg-[#000000] border-b border-[#2a323d]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3 max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              NOM-004-SSA3-2012
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Esquema Nacional de Vacunación MX
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Entrenamiento Clínico Interactivo
+            </span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+            Historia Clínica Pediátrica
+          </h1>
+          <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+            Plataforma interactiva paso a paso para dominar el interrogatorio indirecto y directo, la exploración física estratégica por grupos etarios, las escalas neonatales y el razonamiento diagnóstico integral en pediatría.
+          </p>
+        </div>
+
+        <!-- Panel de Progreso Global de Aprendizaje -->
+        <div class="bg-[#0d1117] border border-[#2a323d] rounded-2xl p-5 w-full lg:w-80 shrink-0 shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Progreso de Dominio</span>
+            <span id="global-progress-percent" class="text-lg font-bold text-cyan-400">0%</span>
+          </div>
+          <div class="w-full h-3 bg-[#161b22] rounded-full overflow-hidden border border-[#2a323d]">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%;"></div>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="bg-[#161b22] rounded-lg p-2 border border-[#2a323d]">
+              <div id="stat-guide" class="font-bold text-white">0/8</div>
+              <div class="text-gray-400 text-[11px]">Guía</div>
+            </div>
+            <div class="bg-[#161b22] rounded-lg p-2 border border-[#2a323d]">
+              <div id="stat-cases" class="font-bold text-white">0/3</div>
+              <div class="text-gray-400 text-[11px]">Casos</div>
+            </div>
+            <div class="bg-[#161b22] rounded-lg p-2 border border-[#2a323d]">
+              <div id="stat-quiz" class="font-bold text-white">0/10</div>
+              <div class="text-gray-400 text-[11px]">Reto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación Principal por Pestañas (scroll natural, NO sticky/fixed) -->
+      <nav aria-label="Módulos principales" class="mt-8 pt-6 border-t border-[#1f2630]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5" id="main-tabs">
+          <button type="button" onclick="switchModule('mod-guia')" data-tab="mod-guia" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-cyan-500/15 text-cyan-300 border-cyan-500/50">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold">1</span>
+            <span>Guía Completa</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-herramientas')" data-tab="mod-herramientas" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">2</span>
+            <span>Calculadoras y Tablas</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-simulador')" data-tab="mod-simulador" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">3</span>
+            <span>Simulador (3 Casos)</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-constructor')" data-tab="mod-constructor" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">4</span>
+            <span>Constructor NOM-004</span>
+          </button>
+          <button type="button" onclick="switchModule('mod-quiz')" data-tab="mod-quiz" class="tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white">
+            <span class="w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold">5</span>
+            <span>Reto Clínico (10)</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificación Toast (no invasiva, sin alert()) -->
+  <div id="toast-container" class="hidden max-w-md mx-auto mt-4 px-4">
+    <div id="toast-box" class="rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-lg">
+      <span id="toast-message"></span>
+      <button type="button" onclick="hideToast()" class="text-xs opacity-75 hover:opacity-100 font-bold px-2 py-1">✕</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENIDO PRINCIPAL                                                   -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 1: GUÍA INTERACTIVA COMPLETA (8 SECCIONES)                   -->
+    <!-- =================================================================== -->
+    <section id="mod-guia" class="module-panel fade-in space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 bg-[#161b22] border border-[#2a323d] rounded-2xl p-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 1 · Anatomía Clínica</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Las 8 Secciones de la Historia Clínica Pediátrica</h2>
+          <p class="text-gray-300 text-sm mt-2 max-w-3xl">
+            Explora cada apartado para ver las preguntas exactas recomendadas para padres o cuidadores, perlas clínicas de pediatría y errores frecuentes. Marca cada sección como dominada para avanzar en tu barra de progreso.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="toggleAllAccordions(true)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0d1117] hover:bg-[#1f2630] text-gray-200 border border-[#2a323d] transition">
+            Expandir todas
+          </button>
+          <button type="button" onclick="toggleAllAccordions(false)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0d1117] hover:bg-[#1f2630] text-gray-200 border border-[#2a323d] transition">
+            Contraer todas
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor dinámico de las 8 secciones -->
+      <div id="guide-sections-container" class="space-y-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 2: HERRAMIENTAS Y CALCULADORAS CLÍNICAS INTERACTIVAS         -->
+    <!-- =================================================================== -->
+    <section id="mod-herramientas" class="module-panel hidden fade-in space-y-8">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 2 · Referencia y Cálculo Rápido</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Herramientas y Calculadoras Clínicas Pediátricas</h2>
+        <p class="text-gray-300 text-sm mt-2">
+          Consulta rangos fisiológicos por grupo etario, calcula puntajes neonatales en tiempo real y verifica hitos del desarrollo junto con el Esquema Nacional de Vacunación de México.
+        </p>
+      </div>
+
+      <!-- 2.1 Selector de Signos Vitales por Edad -->
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-xl font-bold text-white">1. Signos Vitales Normales y Diuresis por Edad</h3>
+            <p class="text-xs text-gray-400 mt-1">Selecciona el grupo etario pediátrico para visualizar los parámetros esperados en reposo.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 self-start">
+            Referencia Pediátrica
+          </span>
+        </div>
+
+        <div id="vitals-age-buttons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+        <div id="vitals-display" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pt-2"></div>
+      </div>
+
+      <!-- 2.2 Calculadoras APGAR y Silverman-Anderson (lado a lado en desktop) -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Calculadora APGAR -->
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-bold text-white">2. Calculadora de APGAR</h3>
+              <p class="text-xs text-gray-400 mt-1">Evalúa la adaptación cardiorrespiratoria al 1' y 5' de vida (no determina inicio de reanimación).</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs text-gray-400">Puntaje</div>
+              <div id="apgar-score" class="text-3xl font-extrabold text-emerald-400">10</div>
+            </div>
+          </div>
+          <div id="apgar-inputs" class="space-y-3"></div>
+          <div id="apgar-interpretation" class="p-4 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-sm"></div>
+        </div>
+
+        <!-- Calculadora Silverman-Anderson -->
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-bold text-white">3. Escala de Silverman-Anderson</h3>
+              <p class="text-xs text-gray-400 mt-1">Valora la gravedad de la dificultad respiratoria neonatal (a mayor puntaje, mayor gravedad).</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs text-gray-400">Puntaje</div>
+              <div id="silverman-score" class="text-3xl font-extrabold text-emerald-400">0</div>
+            </div>
+          </div>
+          <div id="silverman-inputs" class="space-y-3"></div>
+          <div id="silverman-interpretation" class="p-4 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- 2.3 Explorador de Hitos del Desarrollo y Vacunas por Edad -->
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-5">
+        <div>
+          <h3 class="text-xl font-bold text-white">4. Explorador de Hitos del Desarrollo (EDI/Denver) y Vacunas (MX)</h3>
+          <p class="text-xs text-gray-400 mt-1">Elige la edad del paciente para revisar hitos esperados, banderas rojas y biológicos del Esquema Nacional de Vacunación de México.</p>
+        </div>
+        <div id="milestone-age-buttons" class="flex flex-wrap gap-2"></div>
+        <div id="milestone-display" class="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 3: SIMULADOR DE CONSULTA PEDIÁTRICA (3 CASOS CLÍNICOS)       -->
+    <!-- =================================================================== -->
+    <section id="mod-simulador" class="module-panel hidden fade-in space-y-6">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 3 · Práctica Clínica Guiada</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Simulador de Consulta Pediátrica</h2>
+        <p class="text-gray-300 text-sm mt-2">
+          Asume el rol del médico pediatra. Selecciona un caso, interroga estratégicamente al familiar por categorías, registra hallazgos en el Expediente en Vivo y emite tu evaluación del Triángulo de Evaluación Pediátrica (TEP) y diagnóstico principal.
+        </p>
+        <!-- Selector de los 3 casos -->
+        <div id="sim-case-selector" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5"></div>
+      </div>
+
+      <!-- Área activa del simulador -->
+      <div id="sim-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Columna izquierda: Motivo de consulta + Categorías de preguntas -->
+        <div class="lg:col-span-7 space-y-5">
+          <div id="sim-patient-banner" class="bg-[#000000] border border-[#2a323d] rounded-2xl p-5"></div>
+
+          <!-- Panel de diálogo con el familiar -->
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-cyan-400">Diálogo en Consultorio</h3>
+              <button type="button" onclick="resetCurrentSimCase()" class="text-xs px-3 py-1.5 rounded-lg bg-[#0d1117] hover:bg-[#1f2630] text-gray-300 border border-[#2a323d]">
+                Reiniciar caso
+              </button>
+            </div>
+            <div id="sim-chat-log" class="space-y-3 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Selector de preguntas por categoría -->
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Interrogatorio Dirigido (Elige qué preguntar)</h3>
+            <div id="sim-category-tabs" class="flex flex-wrap gap-2"></div>
+            <div id="sim-questions-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Expediente en Vivo + Decisión Clínica -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Expediente en Vivo</h3>
+              <span id="sim-clues-count" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">0 datos</span>
+            </div>
+            <div id="sim-live-record" class="space-y-2.5 text-sm"></div>
+          </div>
+
+          <!-- Formulario de Evaluación Final (TEP + Diagnóstico) -->
+          <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">Juicio Clínico Final</h3>
+            <div class="space-y-3">
+              <div>
+                <label for="sim-tep-select" class="block text-xs font-semibold text-gray-300 mb-1.5">1. Clasificación del Triángulo de Evaluación Pediátrica (TEP)</label>
+                <select id="sim-tep-select" class="w-full rounded-xl bg-[#0d1117] border border-[#2a323d] text-white text-sm px-3.5 py-2.5 focus:outline-none focus:border-cyan-500"></select>
+              </div>
+              <div>
+                <label for="sim-dx-select" class="block text-xs font-semibold text-gray-300 mb-1.5">2. Diagnóstico Principal más probable</label>
+                <select id="sim-dx-select" class="w-full rounded-xl bg-[#0d1117] border border-[#2a323d] text-white text-sm px-3.5 py-2.5 focus:outline-none focus:border-cyan-500"></select>
+              </div>
+              <button type="button" onclick="evaluateSimCase()" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm transition">
+                Emitir Diagnóstico y Evaluar Consulta
+              </button>
+            </div>
+            <div id="sim-feedback-box" class="hidden rounded-xl p-4 border text-sm space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 4: CONSTRUCTOR PRÁCTICO DE HISTORIA CLÍNICA (NOM-004)        -->
+    <!-- =================================================================== -->
+    <section id="mod-constructor" class="module-panel hidden fade-in space-y-6">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 4 · Redacción Clínica</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Constructor Práctico de Historia Clínica Pediátrica</h2>
+          <p class="text-gray-300 text-sm mt-2">
+            Practica la redacción estructurada de una historia clínica completa con verificador de cumplimiento NOM-004-SSA3-2012 y exportación lista para copiar.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button type="button" onclick="loadExampleHC()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition">
+            Cargar Caso de Ejemplo
+          </button>
+          <button type="button" onclick="clearHCForm()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/40 transition">
+            Limpiar Todo
+          </button>
+        </div>
+      </div>
+
+      <!-- Verificador NOM-004 en tiempo real -->
+      <div class="bg-[#000000] border border-[#2a323d] rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-gray-300">Verificador de Completitud NOM-004-SSA3-2012</span>
+          <span id="nom-completeness-label" class="text-sm font-bold text-amber-400">0% completado (0/8 bloques críticos)</span>
+        </div>
+        <div class="w-full h-2.5 bg-[#161b22] rounded-full overflow-hidden border border-[#2a323d]">
+          <div id="nom-completeness-bar" class="h-full bg-cyan-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div id="nom-checklist" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+
+      <!-- Formulario estructurado -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5" id="hc-form-grid">
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">1. Ficha de Identificación</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="hc-nombre" oninput="updateNOMCheck()" type="text" placeholder="Nombre completo del paciente" class="hc-input rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500" />
+            <input id="hc-edad" oninput="updateNOMCheck()" type="text" placeholder="Edad exacta (ej. 1 año 4 meses)" class="hc-input rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500" />
+            <input id="hc-sexo" oninput="updateNOMCheck()" type="text" placeholder="Sexo (Femenino / Masculino)" class="hc-input rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500" />
+            <input id="hc-informante" oninput="updateNOMCheck()" type="text" placeholder="Informante, parentesco y confiabilidad" class="hc-input rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">2. Antecedentes Heredofamiliares (AHF)</h3>
+          <textarea id="hc-ahf" oninput="updateNOMCheck()" rows="3" placeholder="Edad y estado de salud de padres, consanguinidad, DM2, HAS, asma/atopias, cardiopatías, malformaciones..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">3. APNP (Perinatales, Alimentación, Desarrollo, Vacunas)</h3>
+          <textarea id="hc-apnp" oninput="updateNOMCheck()" rows="4" placeholder="G/P/C/A, SDG, vía de nacimiento, APGAR, peso/talla al nacer, tamices, lactancia/dieta, hitos del desarrollo, esquema de vacunación MX..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">4. Antecedentes Personales Patológicos (APP)</h3>
+          <textarea id="hc-app" oninput="updateNOMCheck()" rows="4" placeholder="Exantemáticas, hospitalizaciones previas, cirugías, traumatismos, transfusiones, alergias a medicamentos/alimentos..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">5. Padecimiento Actual (PA) e IPAS</h3>
+          <textarea id="hc-pa" oninput="updateNOMCheck()" rows="4" placeholder="Motivo de consulta, inicio, evolución (ALICIA), repercusión en alimentación/sueño/juego, medicamentos administrados (dosis), síntomas por sistemas..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">6. Exploración Física y Somatometría</h3>
+          <textarea id="hc-ef" oninput="updateNOMCheck()" rows="4" placeholder="TEP, signos vitales (FC, FR, Temp, SatO2, TA), peso/talla/PC con percentiles, hallazgos céfalo-caudales (fontanelas, cardiopulmonar, abdomen, oídos/faringe)..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">7. Diagnósticos Integrales</h3>
+          <textarea id="hc-dx" oninput="updateNOMCheck()" rows="3" placeholder="1) Sindromático/Etiológico, 2) Estado nutricional, 3) Desarrollo psicomotor, 4) Estado inmunológico..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider">8. Plan Terapéutico y Signos de Alarma</h3>
+          <textarea id="hc-plan" oninput="updateNOMCheck()" rows="3" placeholder="Medidas generales, hidratación/dieta, fármacos calculados por kg/día, estudios solicitados, cita de control y signos de alarma para acudir a urgencias..." class="hc-input w-full rounded-xl bg-[#0d1117] border border-[#2a323d] px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+      </div>
+
+      <!-- Botones de generación y salida -->
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button type="button" onclick="generateFormattedHC()" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm transition">
+            Generar Nota Clínica Formateada
+          </button>
+          <button type="button" onclick="copyGeneratedHC()" class="px-5 py-3 rounded-xl bg-[#0d1117] hover:bg-[#1f2630] text-white font-semibold text-sm border border-[#2a323d] transition">
+            Copiar al Portapapeles
+          </button>
+        </div>
+        <textarea id="hc-output" readonly rows="12" placeholder="Aquí aparecerá tu Historia Clínica Pediátrica estructurada lista para copiar..." class="w-full rounded-xl bg-[#000000] border border-[#2a323d] p-4 text-xs sm:text-sm font-mono text-gray-200 focus:outline-none"></textarea>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÓDULO 5: RETO CLÍNICO (QUIZ DE 10 PREGUNTAS)                       -->
+    <!-- =================================================================== -->
+    <section id="mod-quiz" class="module-panel hidden fade-in space-y-6">
+      <div class="bg-[#161b22] border border-[#2a323d] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Módulo 5 · Evaluación de Competencias</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1">Reto Clínico Pediátrico (10 Preguntas)</h2>
+          <p class="text-gray-300 text-sm mt-2">
+            Pon a prueba tu criterio en historia clínica, APGAR, Silverman-Anderson, TEP, hitos del desarrollo, vacunación y exploración física pediátrica.
+          </p>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+          <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl px-4 py-2.5 text-center">
+            <div class="text-xs text-gray-400">Aciertos</div>
+            <div id="quiz-score-display" class="text-xl font-extrabold text-emerald-400">0 / 10</div>
+          </div>
+          <button type="button" onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0d1117] hover:bg-[#1f2630] text-gray-200 border border-[#2a323d] transition">
+            Reiniciar Reto
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="w-full bg-[#000000] border-t border-[#2a323d] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+      <div>Plataforma Educativa de Historia Clínica Pediátrica · Contexto Clínico México (NOM-004-SSA3-2012)</div>
+      <div>Material con fines exclusivamente académicos y de entrenamiento clínico.</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA JAVASCRIPT COMPLETA                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =======================================================================
+       ESTADO GLOBAL DE LA APLICACIÓN
+    ======================================================================= */
+    const appState = {
+      masteredSections: new Set(),
+      completedCases: new Set(),
+      quizAnswers: {}, // { questionIndex: selectedOptionIndex }
+      activeSimCaseId: 0,
+      simProgress: {
+        0: { askedIds: new Set(), activeCategory: 'Padecimiento Actual', evaluated: false },
+        1: { askedIds: new Set(), activeCategory: 'Padecimiento Actual', evaluated: false },
+        2: { askedIds: new Set(), activeCategory: 'Padecimiento Actual', evaluated: false },
+      },
+      apgar: { a: 2, p: 2, g: 2, ac: 2, r: 2 },
+      silverman: { mta: 0, ti: 0, rx: 0, an: 0, qe: 0 },
+      activeApnpSubtab: 'perinatales'
+    };
+
+    /* =======================================================================
+       UTILIDADES DE UI (Pestañas, Toast, Progreso Global)
+    ======================================================================= */
+    function switchModule(moduleId) {
+      document.querySelectorAll('.module-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const target = document.getElementById(moduleId);
+      if (target) {
+        target.classList.remove('hidden');
+      }
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === moduleId;
+        const badge = btn.querySelector('span');
+        if (isActive) {
+          btn.className = 'tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-cyan-500/15 text-cyan-300 border-cyan-500/50';
+          if (badge) badge.className = 'w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs font-bold';
+        } else {
+          btn.className = 'tab-btn flex items-center justify-center sm:justify-start gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all border bg-[#161b22] text-gray-300 border-[#2a323d] hover:bg-[#1f2630] hover:text-white';
+          if (badge) badge.className = 'w-6 h-6 rounded-lg bg-[#2a323d] text-gray-300 flex items-center justify-center text-xs font-bold';
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      const styles = {
+        success: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200',
+        warning: 'bg-amber-500/15 border-amber-500/40 text-amber-200',
+        error: 'bg-red-500/15 border-red-500/40 text-red-200',
+        info: 'bg-cyan-500/15 border-cyan-500/40 text-cyan-200'
+      };
+      box.className = `rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 shadow-lg ${styles[type] || styles.info}`;
+      msg.textContent = message;
+      container.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-container').classList.add('hidden');
+    }
+
+    function updateGlobalProgress() {
+      const guideCount = appState.masteredSections.size; // max 8
+      const casesCount = appState.completedCases.size;   // max 3
+      let quizCorrect = 0;
+      quizQuestions.forEach((q, idx) => {
+        if (appState.quizAnswers[idx] === q.correct) quizCorrect++;
+      });
+      const totalPoints = guideCount + casesCount + quizCorrect;
+      const maxPoints = 8 + 3 + 10; // 21
+      const pct = Math.round((totalPoints / maxPoints) * 100);
+
+      document.getElementById('global-progress-percent').textContent = `${pct}%`;
+      document.getElementById('global-progress-bar').style.width = `${pct}%`;
+      document.getElementById('stat-guide').textContent = `${guideCount}/8`;
+      document.getElementById('stat-cases').textContent = `${casesCount}/3`;
+      document.getElementById('stat-quiz').textContent = `${quizCorrect}/10`;
+    }
+
+    /* =======================================================================
+       MÓDULO 1: DATOS Y RENDER DE LAS 8 SECCIONES DE LA GUÍA
+    ======================================================================= */
+    const guideSections = [
+      {
+        id: 'sec-1',
+        number: '1',
+        title: 'Ficha de Identificación',
+        subtitle: 'Datos demográficos exactos, edad según etapa y confiabilidad del informante',
+        questions: [
+          '¿Cuál es el nombre completo del niño(a) y su fecha y hora exacta de nacimiento?',
+          '¿Quién acompaña al paciente hoy y cuál es su parentesco? ¿Vive y cuida al niño diariamente?',
+          '¿Cuál es su lugar de origen, residencia actual, escolaridad y religión (relevante en transfusiones)?'
+        ],
+        pearls: [
+          'Expresa la edad con precisión clínica: en <48 h en horas; en <28 días en días; en <2 años en meses y días; en ≥2 años en años y meses.',
+          'Evalúa siempre el grado de confiabilidad del informante (buena, regular o mala) según su cercanía con el cuidado diario.'
+        ],
+        errors: [
+          'Anotar únicamente "lactante de 1 año" sin especificar meses exactos (crucial para percentiles y vacunas).',
+          'Omitir el parentesco del informante o asumir que quien lo trae conoce todos los antecedentes perinatales.'
+        ]
+      },
+      {
+        id: 'sec-2',
+        number: '2',
+        title: 'Antecedentes Heredofamiliares (AHF)',
+        subtitle: 'Riesgo genético, enfermedades crónicas, atopias y pérdidas infantiles previas',
+        questions: [
+          '¿Qué edad tienen mamá y papá, a qué se dedican y padecen alguna enfermedad crónica (diabetes, hipertensión, asma, tiroides)?',
+          '¿Existe algún grado de parentesco (consanguinidad) entre los padres?',
+          '¿Alguien en la familia padece alergias, dermatitis atópica, asma, epilepsia, cardiopatías o malformaciones congénitas?',
+          '¿Han tenido hijos previos que fallecieron en etapa neonatal o infantil? ¿Por qué causa?'
+        ],
+        pearls: [
+          'Investiga muerte súbita del lactante o muertes neonatales inexplicadas: orientan a errores innatos del metabolismo o canalopatías.',
+          'En patología respiratoria recurrente, la tríada atópica familiar (asma, rinitis, dermatitis) tiene alto valor predictivo.'
+        ],
+        errors: [
+          'Escribir simplemente "interrogados y negados" sin preguntar dirigidamente por atopias, malformaciones o muertes tempranas.',
+          'No registrar la edad materna y paterna (relevante para riesgo de cromosomopatías).'
+        ]
+      },
+      {
+        id: 'sec-3',
+        number: '3',
+        title: 'Antecedentes Personales No Patológicos (APNP)',
+        subtitle: 'El corazón de la historia pediátrica: Perinatales, Alimentación, Desarrollo, Vacunas y Entorno',
+        hasSubtabs: true,
+        subtabs: {
+          perinatales: {
+            label: 'Perinatales',
+            blocks: [
+              {
+                heading: 'Prenatales',
+                items: [
+                  'Fórmula obstétrica: Gesta, Para, Cesárea, Aborto (G/P/C/A) y número de embarazo correspondiente al paciente.',
+                  'Control prenatal: mes de inicio, número de consultas (ideal ≥5), ultrasonidos y suplementación (ácido fólico, hierro).',
+                  'Complicaciones: preeclampsia, diabetes gestacional, amenaza de parto pretérmino, IVU/cervicovaginitis, infecciones TORCH, exposición a teratógenos/tabaco/alcohol.'
+                ]
+              },
+              {
+                heading: 'Natales',
+                items: [
+                  'Semanas de gestación (SDG) por FUM o Capurro/Ballard, vía de nacimiento (parto eutócico vs cesárea y su indicación).',
+                  'Llanto y respiración al nacer, calificación APGAR al 1\' y 5\', Silverman-Anderson si hubo dificultad respiratoria.',
+                  'Somatometría al nacer: peso (g), talla (cm), perímetro cefálico (cm) y necesidad de reanimación neonatal.'
+                ]
+              },
+              {
+                heading: 'Postnatales',
+                items: [
+                  'Egreso conjunto (binomio) o estancia en UCIN/cunero patológico (días, ventilación, fototerapia, antibióticos).',
+                  'Tamices obligatorios en México: metabólico (3°-5° día), auditivo, cardíaco (oximetría de pulso >24h) y oftalmológico (reflejo rojo).',
+                  'Ictericia neonatal (día de inicio y tratamiento), caída del cordón umbilical (normal 7-14 días) y primera evacuación meconial (<24-48 h).'
+                ]
+              }
+            ]
+          },
+          alimentacion: {
+            label: 'Alimentación',
+            blocks: [
+              {
+                heading: 'Lactancia y Sucedáneos',
+                items: [
+                  'Lactancia materna exclusiva (LME): duración exacta (meta OMS/MX: 6 meses) y lactancia continuada hasta los 2 años.',
+                  'Si recibe fórmula infantil: marca, tipo (inicio, continuación, hidrolizada), frecuencia, onzas por toma y cómo la prepara (medidas rasas por onza de agua).'
+                ]
+              },
+              {
+                heading: 'Ablactación y Dieta Actual',
+                items: [
+                  'Inicio de alimentación complementaria (ideal a los 6 meses), progresión de texturas e introducción de alergenos.',
+                  'Integración a la dieta familiar (hacia los 12 meses), consumo de lácteos, carnes, frutas/verduras, bebidas azucaradas y alergias/intolerancias.'
+                ]
+              }
+            ]
+          },
+          desarrollo: {
+            label: 'Desarrollo Psicomotor',
+            blocks: [
+              {
+                heading: 'Áreas de Evaluación (EDI / Denver)',
+                items: [
+                  'Motor grueso: sostén cefálico (3m), sedestación sin apoyo (6-7m), gateo (8-9m), marcha independiente (12-15m).',
+                  'Motor fino: seguimiento visual (2m), prensión palmar (4-5m), pinza fina (9-10m), torre de cubos (18m).',
+                  'Lenguaje y Social: sonrisa social (2m), balbuceo (6m), primeras palabras con sentido (12m), frases de 2 palabras (24m), control de esfínteres (2-3 años).'
+                ]
+              },
+              {
+                heading: 'Banderas Rojas',
+                items: [
+                  'Cualquier pérdida o regresión de habilidades previamente adquiridas es una señal de alarma inmediata.',
+                  'Ausencia de sonrisa social a los 3m, falta de sostén cefálico a los 4m, no se sienta a los 9m, no camina a los 18m o no dice palabras a los 18m.'
+                ]
+              }
+            ]
+          },
+          inmunizaciones: {
+            label: 'Inmunizaciones (MX)',
+            blocks: [
+              {
+                heading: 'Esquema Nacional de Vacunación de México',
+                items: [
+                  'Al nacer: BCG (dosis única) y Hepatitis B (primera dosis).',
+                  '2, 4 y 6 meses: Hexavalente acelular (DPaT+VPI+Hib+HepB), Rotavirus (2 y 4m; según biológico 6m), Neumocócica conjugada (2 y 4m; refuerzo 12m).',
+                  '6 y 7 meses: Influenza estacional (primovacunación 2 dosis, luego anual).',
+                  '12 meses: SRP (1ª dosis), Neumococo (refuerzo). 18 meses: Hexavalente (refuerzo) y SRP (2ª dosis según actualización del esquema).',
+                  '4 años: DPT (refuerzo). 6 años: SRP (si no la recibió a los 18m). 11 años / 5° primaria: VPH.'
+                ]
+              }
+            ]
+          },
+          vivienda: {
+            label: 'Vivienda e Higiene',
+            blocks: [
+              {
+                heading: 'Entorno, Hábitos e Higiene',
+                items: [
+                  'Vivienda: tipo de construcción, servicios básicos (agua potable, drenaje, luz), número de habitaciones y habitantes (índice de hacinamiento).',
+                  'Zoonosis y tóxicos: mascotas (vacunadas/desparasitadas), exposición a humo de tabaco o leña.',
+                  'Hábitos: baño, cepillado dental (desde erupción del primer diente), horas de sueño, tiempo de pantallas, guardería o rendimiento escolar.'
+                ]
+              }
+            ]
+          }
+        },
+        questions: [
+          '¿Cuántas semanas tenía al nacer, cuánto pesó y lloró de inmediato? ¿Le hicieron sus tamices?',
+          '¿Cómo prepara exactamente el biberón (cuántas cucharadas en cuántas onzas de agua)?',
+          '¿Trae su Cartilla Nacional de Salud para verificar las vacunas aplicadas?'
+        ],
+        pearls: [
+          'Verificar siempre la dilución de la fórmula: una fórmula hiperconcentrada causa hipernatremia y una muy diluida causa desnutrición e hiponatremia.',
+          'Nunca confíes solo en "tiene todas sus vacunas"; pide ver la Cartilla Nacional de Salud.'
+        ],
+        errors: [
+          'Omitir antecedentes perinatales en menores de 2 años.',
+          'No preguntar por exposición pasiva a humo de tabaco o hacinamiento en niños con infecciones respiratorias de repetición.'
+        ]
+      },
+      {
+        id: 'sec-4',
+        number: '4',
+        title: 'Antecedentes Personales Patológicos (APP)',
+        subtitle: 'Enfermedades previas, hospitalizaciones, cirugías, traumatismos y alergias',
+        questions: [
+          '¿Ha padecido enfermedades exantemáticas (varicela, escarlatina, roséola) o infecciones graves previas?',
+          '¿Ha estado hospitalizado alguna vez, ha tenido cirugías, fracturas o transfusiones de sangre?',
+          '¿Es alérgico a algún medicamento, alimento o sustancia? ¿Qué reacción presentó?'
+        ],
+        pearls: [
+          'Diferencia entre verdadera alergia a fármacos (urticaria, angioedema, broncoespasmo) y efectos secundarios comunes (diarrea leve por amoxicilina).',
+          'Indaga el número de episodios previos de sibilancias, otitis o infecciones urinarias para detectar patrones recurrentes.'
+        ],
+        errors: [
+          'Olvidar preguntar por alergias antes de prescribir cualquier fármaco.',
+          'No documentar la edad y el diagnóstico exacto de hospitalizaciones previas.'
+        ]
+      },
+      {
+        id: 'sec-5',
+        number: '5',
+        title: 'Padecimiento Actual (PA)',
+        subtitle: 'Semiología pediátrica cronológica, repercusión funcional y automedicación',
+        questions: [
+          '¿Cuál es el motivo principal por el que lo trae hoy y exactamente cuándo comenzó el primer síntoma?',
+          '¿Cómo ha evolucionado día por día? ¿Qué lo mejora o empeora?',
+          '¿Cómo está comiendo, tomando líquidos, orinando (cuántos pañales mojados) y jugando comparado con su estado habitual?',
+          '¿Le ha dado algún medicamento, remedio casero o té? ¿A qué dosis y a qué hora fue la última toma?'
+        ],
+        pearls: [
+          'Aplica ALICIA adaptado a pediatría (Aparición, Localización, Intensidad, Características, Irradiación/asociados, Atenuantes/agravantes) y SIEMPRE evalúa el impacto en alimentación, sueño, diuresis y juego.',
+          'Pregunta específicamente por dosis en mL o mg de antipiréticos/antibióticos administrados en casa para evitar sobredosificación.'
+        ],
+        errors: [
+          'Transcribir diagnósticos de los padres ("tiene infección en la garganta") en lugar de síntomas objetivos ("fiebre de 38.8 °C y odinofagia").',
+          'No cuantificar la fiebre (preguntar si se midió con termómetro, sitio y cifra máxima).'
+        ]
+      },
+      {
+        id: 'sec-6',
+        number: '6',
+        title: 'Interrogatorio por Aparatos y Sistemas (IPAS)',
+        subtitle: 'Búsqueda dirigida de síntomas asociados que los padres no mencionaron',
+        questions: [
+          'Respiratorio/ORL: ¿Tiene tos, mocos, silbidos en el pecho, pausas al respirar o se jala las orejas?',
+          'Digestivo: ¿Ha tenido vómitos (contenido y frecuencia), diarrea (moco o sangre), distensión o estreñimiento?',
+          'Urinario y Neurológico: ¿Llora al orinar, ha mojado menos pañales, está muy somnoliento, irritable o ha tenido movimientos anormales?'
+        ],
+        pearls: [
+          'En lactantes, una infección de vías urinarias puede manifestarse únicamente con fiebre sin foco, irritabilidad y rechazo al alimento.',
+          'Interroga siempre síntomas generales: pérdida de peso, fiebre prolongada, diaforesis nocturna o palidez progresiva.'
+        ],
+        errors: [
+          'Hacer preguntas médicas técnicas ("¿ha tenido hematoquecia o disuria?") en lugar de lenguaje claro y comprensible para la familia.'
+        ]
+      },
+      {
+        id: 'sec-7',
+        number: '7',
+        title: 'Exploración Física Pediátrica',
+        subtitle: 'TEP, somatometría, orden estratégico (menos a más invasivo) y maniobras específicas',
+        questions: [
+          'Antes de tocar al niño: observa el Triángulo de Evaluación Pediátrica (Apariencia, Trabajo Respiratorio y Circulación cutánea).',
+          'Explora al lactante en el regazo de su madre/padre: ausculta corazón y pulmones primero mientras está tranquilo.',
+          'Deja para el FINAL las maniobras molestas: otoscopia, exploración de faringe y maniobras de cadera.'
+        ],
+        pearls: [
+          'Somatometría obligatoria: Peso, Talla/Longitud, Perímetro Cefálico (<2 años) e IMC (>2 años), siempre interpretados en percentiles/puntaje Z (OMS).',
+          'Evalúa fontanela anterior (normotensa, cierre 9-18m), reflejos arcaicos (Moro, succión, prensión, búsqueda), cadera (Ortolani/Barlow en <3m) y estadios de Tanner en escolares mayores y adolescentes.'
+        ],
+        errors: [
+          'Iniciar la exploración revisando oídos o garganta: el llanto impedirá auscultar soplos, sibilancias o valorar abdomen blando.',
+          'No comparar los signos vitales con las tablas normales para la edad del paciente.'
+        ]
+      },
+      {
+        id: 'sec-8',
+        number: '8',
+        title: 'Diagnósticos Integrales y Plan',
+        subtitle: 'Enfoque holístico pediátrico, cálculo de dosis por peso y red de seguridad',
+        questions: [
+          '¿Integraste los 4 ejes diagnósticos pediátricos? 1) Patología actual (sindromático/etiológico), 2) Estado nutricional, 3) Desarrollo psicomotor, 4) Estado inmunológico.',
+          '¿Explicaste con claridad los signos de alarma por los que deben acudir de inmediato a urgencias?'
+        ],
+        pearls: [
+          'En pediatría toda prescripción se calcula por peso corporal (mg/kg/día o mg/kg/dosis) verificando nunca exceder la dosis máxima de adulto.',
+          'Anota explícitamente en la nota clínica los signos de alarma explicados a los padres (dificultad respiratoria, rechazo a la vía oral, letargo, fiebre persistente, datos de deshidratación).'
+        ],
+        errors: [
+          'Dar únicamente el diagnóstico del motivo de consulta olvidando diagnosticar desnutrición, sobrepeso o esquema de vacunación incompleto.',
+          'Entregar una receta sin explicar cómo medir los mililitros en jeringa dosificadora ni cuándo regresar a valoración.'
+        ]
+      }
+    ];
+
+    function renderGuideSections() {
+      const container = document.getElementById('guide-sections-container');
+      container.innerHTML = guideSections.map((sec, index) => {
+        const isMastered = appState.masteredSections.has(sec.id);
+        return `
+          <div class="bg-[#161b22] border ${isMastered ? 'border-emerald-500/50' : 'border-[#2a323d]'} rounded-2xl overflow-hidden transition-all">
+            <button type="button" onclick="toggleAccordion('${sec.id}')" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#1f2630] transition">
+              <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'}">
+                  ${isMastered ? '✓' : sec.number}
+                </div>
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-white">${sec.number}. ${sec.title}</h3>
+                  <p class="text-xs sm:text-sm text-gray-400">${sec.subtitle}</p>
+                </div>
+              </div>
+              <span id="chevron-${sec.id}" class="text-gray-400 text-lg transition-transform duration-200">${index === 0 ? '▲' : '▼'}</span>
+            </button>
+
+            <div id="body-${sec.id}" class="${index === 0 ? '' : 'hidden'} px-5 pb-6 pt-2 border-t border-[#2a323d] space-y-5">
+              ${sec.hasSubtabs ? renderApnpSubtabs(sec.subtabs) : ''}
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Qué preguntar -->
+                <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4 space-y-2.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Qué preguntar exactamente</div>
+                  <ul class="space-y-2 text-sm text-gray-200 list-disc pl-4">
+                    ${sec.questions.map(q => `<li>${q}</li>`).join('')}
+                  </ul>
+                </div>
+
+                <!-- Perlas clínicas -->
+                <div class="bg-[#0d1117] border border-emerald-500/25 rounded-xl p-4 space-y-2.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Perlas Clínicas</div>
+                  <ul class="space-y-2 text-sm text-gray-200 list-disc pl-4">
+                    ${sec.pearls.map(p => `<li>${p}</li>`).join('')}
+                  </ul>
+                </div>
+
+                <!-- Errores comunes -->
+                <div class="bg-[#0d1117] border border-red-500/25 rounded-xl p-4 space-y-2.5">
+                  <div class="text-xs font-bold uppercase tracking-wider text-red-400">Errores Comunes a Evitar</div>
+                  <ul class="space-y-2 text-sm text-gray-200 list-disc pl-4">
+                    ${sec.errors.map(e => `<li>${e}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-1">
+                <button type="button" onclick="toggleMastered('${sec.id}')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition border ${isMastered ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30' : 'bg-[#0d1117] text-gray-200 border-[#2a323d] hover:border-cyan-500/50 hover:text-cyan-300'}">
+                  ${isMastered ? '✓ Sección Dominada (clic para desmarcar)' : 'Marcar como dominado'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderApnpSubtabs(subtabs) {
+      const keys = Object.keys(subtabs);
+      const activeKey = appState.activeApnpSubtab;
+      const activeData = subtabs[activeKey];
+      return `
+        <div class="bg-[#000000] border border-[#2a323d] rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap gap-2">
+            ${keys.map(k => `
+              <button type="button" onclick="switchApnpSubtab('${k}')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition border ${k === activeKey ? 'bg-cyan-500 text-black border-cyan-400' : 'bg-[#161b22] text-gray-300 border-[#2a323d] hover:text-white'}">
+                ${subtabs[k].label}
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-${activeData.blocks.length > 1 ? activeData.blocks.length : 1} gap-4">
+            ${activeData.blocks.map(b => `
+              <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-4 space-y-2">
+                <h4 class="text-sm font-bold text-amber-300">${b.heading}</h4>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-gray-300 list-disc pl-4">
+                  ${b.items.map(it => `<li>${it}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function switchApnpSubtab(key) {
+      appState.activeApnpSubtab = key;
+      renderGuideSections();
+      // Asegurar que la sección 3 permanezca abierta
+      const body3 = document.getElementById('body-sec-3');
+      const chev3 = document.getElementById('chevron-sec-3');
+      if (body3) body3.classList.remove('hidden');
+      if (chev3) chev3.textContent = '▲';
+    }
+
+    function toggleAccordion(secId) {
+      const body = document.getElementById(`body-${secId}`);
+      const chev = document.getElementById(`chevron-${secId}`);
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      chev.textContent = isHidden ? '▲' : '▼';
+    }
+
+    function toggleAllAccordions(expand) {
+      guideSections.forEach(sec => {
+        const body = document.getElementById(`body-${sec.id}`);
+        const chev = document.getElementById(`chevron-${sec.id}`);
+        if (expand) {
+          body.classList.remove('hidden');
+          chev.textContent = '▲';
+        } else {
+          body.classList.add('hidden');
+          chev.textContent = '▼';
+        }
+      });
+    }
+
+    function toggleMastered(secId) {
+      if (appState.masteredSections.has(secId)) {
+        appState.masteredSections.delete(secId);
+      } else {
+        appState.masteredSections.add(secId);
+        showToast('¡Sección marcada como dominada!', 'success');
+      }
+      renderGuideSections();
+      // Mantener abierta la sección recién marcada
+      const body = document.getElementById(`body-${secId}`);
+      const chev = document.getElementById(`chevron-${secId}`);
+      if (body) body.classList.remove('hidden');
+      if (chev) chev.textContent = '▲';
+      updateGlobalProgress();
+    }
+
+    /* =======================================================================
+       MÓDULO 2: HERRAMIENTAS Y CALCULADORAS CLÍNICAS
+    ======================================================================= */
+    const vitalsData = [
+      { id: 'rn', label: 'Recién Nacido', sub: '0 - 28 días', fc: '120 - 160 lpm', fr: '40 - 60 rpm', ta: '60-80 / 35-50 mmHg', temp: '36.5 - 37.5 °C', diuresis: '1 - 3 mL/kg/h' },
+      { id: 'lm', label: 'Lactante Menor', sub: '1 - 12 meses', fc: '100 - 150 lpm', fr: '30 - 50 rpm', ta: '75-100 / 50-65 mmHg', temp: '36.5 - 37.5 °C', diuresis: '1 - 2 mL/kg/h' },
+      { id: 'lmy', label: 'Lactante Mayor', sub: '1 - 2 años', fc: '90 - 130 lpm', fr: '24 - 40 rpm', ta: '85-105 / 55-70 mmHg', temp: '36.5 - 37.5 °C', diuresis: '1 - 2 mL/kg/h' },
+      { id: 'pre', label: 'Preescolar', sub: '2 - 5 años', fc: '80 - 120 lpm', fr: '22 - 34 rpm', ta: '90-110 / 55-75 mmHg', temp: '36.5 - 37.5 °C', diuresis: '1 - 2 mL/kg/h' },
+      { id: 'esc', label: 'Escolar', sub: '6 - 11 años', fc: '70 - 110 lpm', fr: '18 - 28 rpm', ta: '95-115 / 60-75 mmHg', temp: '36.5 - 37.5 °C', diuresis: '0.5 - 1.5 mL/kg/h' },
+      { id: 'ado', label: 'Adolescente', sub: '12 - 18 años', fc: '60 - 100 lpm', fr: '12 - 20 rpm', ta: '105-120 / 65-80 mmHg', temp: '36.5 - 37.5 °C', diuresis: '0.5 - 1 mL/kg/h' }
+    ];
+
+    function renderVitalsSelector(selectedId = 'rn') {
+      const btnContainer = document.getElementById('vitals-age-buttons');
+      btnContainer.innerHTML = vitalsData.map(v => `
+        <button type="button" onclick="renderVitalsSelector('${v.id}')" class="p-3 rounded-xl text-left border transition ${v.id === selectedId ? 'bg-cyan-500/15 border-cyan-500 text-white' : 'bg-[#0d1117] border-[#2a323d] text-gray-300 hover:bg-[#1f2630]'}">
+          <div class="text-xs font-bold">${v.label}</div>
+          <div class="text-[11px] text-gray-400">${v.sub}</div>
+        </button>
+      `).join('');
+
+      const item = vitalsData.find(v => v.id === selectedId);
+      const display = document.getElementById('vitals-display');
+      const cards = [
+        { title: 'Frecuencia Cardíaca', val: item.fc, accent: 'text-red-400', border: 'border-red-500/30' },
+        { title: 'Frecuencia Respiratoria', val: item.fr, accent: 'text-cyan-400', border: 'border-cyan-500/30' },
+        { title: 'Tensión Arterial', val: item.ta, accent: 'text-amber-400', border: 'border-amber-500/30' },
+        { title: 'Temperatura Axilar', val: item.temp, accent: 'text-emerald-400', border: 'border-emerald-500/30' },
+        { title: 'Diuresis Esperada', val: item.diuresis, accent: 'text-purple-400', border: 'border-purple-500/30' }
+      ];
+      display.innerHTML = cards.map(c => `
+        <div class="bg-[#0d1117] border ${c.border} rounded-xl p-4">
+          <div class="text-xs text-gray-400 font-medium">${c.title}</div>
+          <div class="text-lg font-extrabold ${c.accent} mt-1">${c.val}</div>
+        </div>
+      `).join('');
+    }
+
+    // Calculadora APGAR
+    const apgarParams = [
+      { key: 'a', name: 'A - Apariencia (Color)', opts: ['0: Cianosis o palidez total', '1: Acrocianosis (cuerpo rosado)', '2: Completamente rosado'] },
+      { key: 'p', name: 'P - Pulso (FC)', opts: ['0: Ausente', '1: < 100 lpm', '2: ≥ 100 lpm'] },
+      { key: 'g', name: 'G - Gesticulación (Reflejos)', opts: ['0: Sin respuesta', '1: Mueca leve', '2: Llanto vigoroso / tos'] },
+      { key: 'ac', name: 'A - Actividad (Tono)', opts: ['0: Flácido', '1: Flexión leve de extremidades', '2: Movimientos activos'] },
+      { key: 'r', name: 'R - Respiración', opts: ['0: Ausente', '1: Lenta o irregular', '2: Llanto fuerte y regular'] }
+    ];
+
+    function renderApgar() {
+      const container = document.getElementById('apgar-inputs');
+      container.innerHTML = apgarParams.map(p => `
+        <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-3">
+          <div class="text-xs font-bold text-gray-200 mb-2">${p.name}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            ${p.opts.map((opt, val) => `
+              <button type="button" onclick="setApgar('${p.key}', ${val})" class="px-2.5 py-2 rounded-lg text-xs text-left border transition ${appState.apgar[p.key] === val ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-semibold' : 'bg-[#161b22] border-[#2a323d] text-gray-400 hover:text-white'}">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const score = Object.values(appState.apgar).reduce((a, b) => a + b, 0);
+      const scoreEl = document.getElementById('apgar-score');
+      const interpEl = document.getElementById('apgar-interpretation');
+      scoreEl.textContent = score;
+
+      if (score >= 7) {
+        scoreEl.className = 'text-3xl font-extrabold text-emerald-400';
+        interpEl.className = 'p-4 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-sm';
+        interpEl.innerHTML = '<strong>7 - 10 puntos (Normal):</strong> Buena adaptación neonatal. Cuidados de rutina y apego inmediato piel con piel.';
+      } else if (score >= 4) {
+        scoreEl.className = 'text-3xl font-extrabold text-amber-400';
+        interpEl.className = 'p-4 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-200 text-sm';
+        interpEl.innerHTML = '<strong>4 - 6 puntos (Depresión moderada):</strong> Requiere maniobras de apoyo respiratorio, estimulación y vigilancia estrecha.';
+      } else {
+        scoreEl.className = 'text-3xl font-extrabold text-red-400';
+        interpEl.className = 'p-4 rounded-xl border bg-red-500/10 border-red-500/30 text-red-200 text-sm';
+        interpEl.innerHTML = '<strong>0 - 3 puntos (Depresión severa):</strong> Requiere reanimación neonatal avanzada inmediata (VPP, compresiones/fármacos según algoritmo NRP).';
+      }
+    }
+
+    function setApgar(key, val) {
+      appState.apgar[key] = val;
+      renderApgar();
+    }
+
+    // Calculadora Silverman-Anderson
+    const silvermanParams = [
+      { key: 'mta', name: 'Movimientos toraco-abdominales', opts: ['0: Rítmicos y regulares', '1: Tórax inmóvil, abdomen se eleva', '2: Disociación (en balancín)'] },
+      { key: 'ti', name: 'Tiraje intercostal', opts: ['0: Ausente', '1: Discreto', '2: Acentuado y constante'] },
+      { key: 'rx', name: 'Retracción xifoidea', opts: ['0: Ausente', '1: Discreta', '2: Muy marcada'] },
+      { key: 'an', name: 'Aleteo nasal', opts: ['0: Ausente', '1: Discreto', '2: Acentuado'] },
+      { key: 'qe', name: 'Quejido espiratorio', opts: ['0: Ausente', '1: Audible con estetoscopio', '2: Audible a distancia'] }
+    ];
+
+    function renderSilverman() {
+      const container = document.getElementById('silverman-inputs');
+      container.innerHTML = silvermanParams.map(p => `
+        <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-3">
+          <div class="text-xs font-bold text-gray-200 mb-2">${p.name}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            ${p.opts.map((opt, val) => `
+              <button type="button" onclick="setSilverman('${p.key}', ${val})" class="px-2.5 py-2 rounded-lg text-xs text-left border transition ${appState.silverman[p.key] === val ? 'bg-amber-500/20 border-amber-400 text-amber-200 font-semibold' : 'bg-[#161b22] border-[#2a323d] text-gray-400 hover:text-white'}">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const score = Object.values(appState.silverman).reduce((a, b) => a + b, 0);
+      const scoreEl = document.getElementById('silverman-score');
+      const interpEl = document.getElementById('silverman-interpretation');
+      scoreEl.textContent = score;
+
+      if (score === 0) {
+        scoreEl.className = 'text-3xl font-extrabold text-emerald-400';
+        interpEl.className = 'p-4 rounded-xl border bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-sm';
+        interpEl.innerHTML = '<strong>0 puntos:</strong> Sin dificultad respiratoria.';
+      } else if (score <= 3) {
+        scoreEl.className = 'text-3xl font-extrabold text-cyan-400';
+        interpEl.className = 'p-4 rounded-xl border bg-cyan-500/10 border-cyan-500/30 text-cyan-200 text-sm';
+        interpEl.innerHTML = '<strong>1 - 3 puntos:</strong> Dificultad respiratoria LEVE. Valorar oxígeno suplementario de bajo flujo y monitorización.';
+      } else if (score <= 6) {
+        scoreEl.className = 'text-3xl font-extrabold text-amber-400';
+        interpEl.className = 'p-4 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-200 text-sm';
+        interpEl.innerHTML = '<strong>4 - 6 puntos:</strong> Dificultad respiratoria MODERADA. Considerar CPAP nasal y traslado a UCIN.';
+      } else {
+        scoreEl.className = 'text-3xl font-extrabold text-red-400';
+        interpEl.className = 'p-4 rounded-xl border bg-red-500/10 border-red-500/30 text-red-200 text-sm';
+        interpEl.innerHTML = '<strong>7 - 10 puntos:</strong> Dificultad respiratoria SEVERA. Alto riesgo de insuficiencia respiratoria; valorar intubación y ventilación mecánica.';
+      }
+    }
+
+    function setSilverman(key, val) {
+      appState.silverman[key] = val;
+      renderSilverman();
+    }
+
+    // Explorador de Hitos y Vacunas por Edad
+    const milestonesData = [
+      { age: 'RN', label: 'Recién Nacido', hitos: ['Reflejos arcaicos presentes (Moro, búsqueda, succión, prensión).', 'Fija brevemente la mirada en rostros cercanos.', 'Tono flexor simétrico en las 4 extremidades.'], alarma: ['Hipotonía marcada o flacidez.', 'Ausencia de succión o llanto débil.', 'Asimetría en el reflejo de Moro.'], vacunas: ['BCG (dosis única, intradérmica en deltoides derecho).', 'Hepatitis B (1ª dosis en las primeras 24 h).'] },
+      { age: '2m', label: '2 Meses', hitos: ['Sonrisa social espontánea.', 'Seguimiento visual de objetos a 180°.', 'Inicia levantamiento de cabeza en prono (45°).'], alarma: ['No responde a sonidos fuertes.', 'No fija la mirada ni sonríe.', 'Manos persistentemente cerradas con pulgar incluido.'], vacunas: ['Hexavalente acelular (1ª dosis).', 'Rotavirus (1ª dosis).', 'Neumocócica conjugada (1ª dosis).'] },
+      { age: '4m', label: '4 Meses', hitos: ['Sostén cefálico firme.', 'Se lleva las manos a la línea media y a la boca.', 'Ríe a carcajadas y emite sonidos guturales.'], alarma: ['Falta total de sostén cefálico.', 'No sigue objetos con la mirada.', 'Rigidez o asimetría en extremidades.'], vacunas: ['Hexavalente acelular (2ª dosis).', 'Rotavirus (2ª dosis).', 'Neumocócica conjugada (2ª dosis).'] },
+      { age: '6m', label: '6 Meses', hitos: ['Se sienta con apoyo y rueda de supino a prono.', 'Transfiere objetos de una mano a otra.', 'Balbucea sílabas ("ba-ba", "ma-ma") y reconoce a cuidadores.'], alarma: ['No rueda ni intenta alcanzar objetos.', 'No emite vocalizaciones.', 'Hipotonía axial marcada.'], vacunas: ['Hexavalente acelular (3ª dosis).', 'Influenza estacional (1ª dosis; 2ª dosis a los 7m).', 'Rotavirus (3ª dosis si aplica vacuna pentavalente).'] },
+      { age: '12m', label: '12 Meses', hitos: ['Se pone de pie con apoyo o da primeros pasos.', 'Pinza fina (índice-pulgar) bien desarrollada.', 'Dice 1 a 3 palabras con significado y señala lo que quiere.'], alarma: ['No se mantiene sentado solo.', 'No balbucea ni responde a su nombre.', 'No señala ni imita gestos (adiós, aplaudir).'], vacunas: ['SRP Triple Viral (1ª dosis).', 'Neumocócica conjugada (refuerzo).', 'Influenza estacional (anual).'] },
+      { age: '18m', label: '18 Meses', hitos: ['Camina con soltura y comienza a correr.', 'Construye torre de 3 cubos y usa cuchara.', 'Vocabulario de 10 a 20 palabras y obedece órdenes simples.'], alarma: ['No camina de forma independiente.', 'No dice palabras claras ni señala partes del cuerpo.', 'Pérdida de contacto visual o del lenguaje.'], vacunas: ['Hexavalente acelular (refuerzo).', 'SRP Triple Viral (2ª dosis según actualización del esquema MX).'] },
+      { age: '2a', label: '2 Años', hitos: ['Sube escaleras con apoyo y patea una pelota.', 'Une frases de 2 palabras ("mamá agua").', 'Juego simbólico (da de comer a un muñeco).'], alarma: ['No arma frases de 2 palabras.', 'No imita acciones ni sigue instrucciones simples.', 'Caídas frecuentes o marcha inestable.'], vacunas: ['Influenza estacional (anual).', 'Verificar esquema completo previo en Cartilla.'] },
+      { age: '4a', label: '4 Años', hitos: ['Salta en un pie y pedalea triciclo.', 'Dibuja figura humana de 3 partes y usa tijeras.', 'Relata historias cortas y controla esfínteres.'], alarma: ['Lenguaje ininteligible para extraños.', 'Dificultad severa para interactuar con otros niños.', 'No controla esfínteres diurnos.'], vacunas: ['DPT (refuerzo a los 4 años).', 'Influenza estacional (anual en grupos de riesgo).'] },
+      { age: '6a', label: '6 Años', hitos: ['Salta la cuerda y coordina movimientos complejos.', 'Inicia lectoescritura y suma básica.', 'Comprende reglas de juegos grupales.'], alarma: ['Dificultad persistente para comprender consignas escolares.', 'Aislamiento social extremo o problemas de conducta graves.'], vacunas: ['SRP Triple Viral (refuerzo a los 6 años si no la recibió a los 18m).'] }
+    ];
+
+    function renderMilestones(selectedAge = 'RN') {
+      const btnBox = document.getElementById('milestone-age-buttons');
+      btnBox.innerHTML = milestonesData.map(m => `
+        <button type="button" onclick="renderMilestones('${m.age}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${m.age === selectedAge ? 'bg-cyan-500 text-black border-cyan-400' : 'bg-[#0d1117] text-gray-300 border-[#2a323d] hover:bg-[#1f2630]'}">
+          ${m.label}
+        </button>
+      `).join('');
+
+      const item = milestonesData.find(m => m.age === selectedAge);
+      const display = document.getElementById('milestone-display');
+      display.innerHTML = `
+        <div class="bg-[#0d1117] border border-cyan-500/30 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-cyan-400">Hitos Esperados (${item.label})</div>
+          <ul class="space-y-1.5 text-sm text-gray-200 list-disc pl-4">
+            ${item.hitos.map(h => `<li>${h}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-[#0d1117] border border-red-500/30 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-red-400">Signos de Alarma (Banderas Rojas)</div>
+          <ul class="space-y-1.5 text-sm text-gray-200 list-disc pl-4">
+            ${item.alarma.map(a => `<li>${a}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-[#0d1117] border border-emerald-500/30 rounded-xl p-4 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Vacunas Esquema MX</div>
+          <ul class="space-y-1.5 text-sm text-gray-200 list-disc pl-4">
+            ${item.vacunas.map(v => `<li>${v}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    /* =======================================================================
+       MÓDULO 3: SIMULADOR DE CONSULTA PEDIÁTRICA (3 CASOS)
+    ======================================================================= */
+    const simCases = [
+      {
+        id: 0,
+        shortTitle: 'Caso 1: Lactante 7m',
+        tag: 'Respiratorio',
+        patientSummary: 'Mateo, masculino de 7 meses. Acude con su madre por tos, rinorrea y "respiración agitada" de 3 días de evolución.',
+        initialVitals: 'FC 158 lpm · FR 62 rpm · Temp 37.8 °C · SatO2 90% aire ambiente. Alerta, irritable, con tiraje intercostal y sibilancias audibles.',
+        correctTEP: 'Dificultad respiratoria (Apariencia normal, Respiración alterada, Circulación normal)',
+        tepOptions: [
+          'Estable (los 3 lados normales)',
+          'Dificultad respiratoria (Apariencia normal, Respiración alterada, Circulación normal)',
+          'Fallo respiratorio (Apariencia alterada, Respiración alterada, Circulación normal)',
+          'Choque descompensado (Apariencia alterada, Circulación alterada)'
+        ],
+        correctDx: 'Bronquiolitis aguda (probable VSR)',
+        dxOptions: [
+          'Bronquiolitis aguda (probable VSR)',
+          'Laringotraqueítis (Crup)',
+          'Asma bronquial persistente',
+          'Neumonía bacteriana complicada'
+        ],
+        questions: [
+          { id: 'c1q1', cat: 'Padecimiento Actual', critical: true, q: '¿Cómo iniciaron los síntomas y ha notado que se le hunden las costillas o hace pausas al respirar?', a: 'Empezó hace 3 días con moco transparente y estornudos. Desde anoche tose más, respira muy rápido y se le hunden las costillitas. No ha hecho pausas.', clue: 'PA: Pródromo catarral 3 días → taquipnea y tiraje intercostal, sin apneas.' },
+          { id: 'c1q2', cat: 'Alimentación', critical: true, q: '¿Ha podido tomar pecho o biberón sin cansarse? ¿Cuántos pañales ha mojado hoy?', a: 'Toma pecho pero se suelta a cada rato porque se agita; hoy solo ha tomado la mitad de lo normal y mojó 3 pañales.', clue: 'Alimentación: Dificultad para la toma por fatiga respiratoria; diuresis conservada pero disminuida.' },
+          { id: 'c1q3', cat: 'Perinatales', critical: true, q: '¿Nació de término o prematuro? ¿Tuvo alguna estancia en terapia intensiva neonatal?', a: 'Nació a las 38 SDG por parto normal, pesó 3,100 g, lloró al nacer y egresó conmigo al día siguiente.', clue: 'Perinatales: RNT 38 SDG, peso adecuado, sin factores de riesgo de prematuridad.' },
+          { id: 'c1q4', cat: 'Vacunas', critical: false, q: '¿Cuenta con sus vacunas de los 2, 4 y 6 meses completas?', a: 'Sí doctor, aquí traigo su cartilla: tiene BCG, HepB, 3 dosis de Hexavalente, Rotavirus, Neumococo y la primera de Influenza.', clue: 'Inmunizaciones: Esquema completo para la edad (7 meses).' },
+          { id: 'c1q5', cat: 'Signos de Alarma', critical: true, q: '¿Ha notado coloración morada en labios o uñas, o que esté demasiado dormido?', a: 'No se ha puesto morado y sigue atento cuando le hablo, aunque está lloroncito e incómodo.', clue: 'Alarma: Sin cianosis ni letargo (Apariencia preservada).' }
+        ],
+        explanation: 'Mateo presenta el cuadro clásico de Bronquiolitis aguda: primer episodio de sibilancias en menor de 2 años precedido por pródromo catarral. Su TEP corresponde a Dificultad Respiratoria (apariencia y circulación conservadas, trabajo respiratorio aumentado). El manejo base es soporte: oxígeno suplementario para mantener SatO2 >92%, aspiración nasal suave e hidratación.'
+      },
+      {
+        id: 1,
+        shortTitle: 'Caso 2: Preescolar 3 años',
+        tag: 'Gastrointestinal',
+        patientSummary: 'Sofía, femenina de 3 años 2 meses. Acude con su padre por evacuaciones líquidas y vómitos desde hace 24 horas.',
+        initialVitals: 'FC 136 lpm · FR 28 rpm · Temp 38.1 °C · Llenado capilar 2 seg. Inquieta, sedienta, ojos ligeramente hundidos, mucosa oral seca.',
+        correctTEP: 'Choque compensado / Deshidratación moderada (Apariencia irritable, Circulación límite)',
+        tepOptions: [
+          'Estable (los 3 lados normales)',
+          'Dificultad respiratoria',
+          'Choque compensado / Deshidratación moderada (Apariencia irritable, Circulación límite)',
+          'Disfunción del SNC primaria'
+        ],
+        correctDx: 'Gastroenteritis aguda con deshidratación moderada (Plan B)',
+        dxOptions: [
+          'Gastroenteritis aguda sin deshidratación (Plan A)',
+          'Gastroenteritis aguda con deshidratación moderada (Plan B)',
+          'Invaginación intestinal',
+          'Apendicitis aguda perforada'
+        ],
+        questions: [
+          { id: 'c2q1', cat: 'Padecimiento Actual', critical: true, q: '¿Cuántas evacuaciones líquidas y cuántos vómitos ha tenido? ¿Tienen moco o sangre?', a: 'Ha hecho 8 veces diarrea muy aguada sin moco ni sangre, y vomitó 4 veces en la madrugada.', clue: 'PA: 8 evacuaciones líquidas sin sangre + 4 vómitos en 24 h (alto gasto fecal).' },
+          { id: 'c2q2', cat: 'Alimentación', critical: true, q: '¿Acepta líquidos o Vida Suero Oral? ¿Cuándo fue la última vez que orinó?', a: 'Pide agua con mucha desesperación y la toma rápido; no ha orinado en las últimas 7 horas.', clue: 'Hidratación: Sed intensa (bebe ávidamente) + oliguria (7 h sin micción).' },
+          { id: 'c2q3', cat: 'Signos de Alarma', critical: true, q: '¿Le ha dado algún medicamento antidiarreico, antibiótico o remedio casero?', a: 'Solo le di un poco de refresco de manzana y paracetamol para la fiebre; no le di antibióticos.', clue: 'Automedicación: Ingesta de bebida hiperosmolar (empeora diarrea); sin antibióticos.' },
+          { id: 'c2q4', cat: 'Vacunas', critical: false, q: '¿Recibió su vacuna contra Rotavirus cuando era bebé?', a: 'Sí, recibió sus dos dosis a los 2 y 4 meses.', clue: 'Vacunas: Esquema de rotavirus completo.' },
+          { id: 'c2q5', cat: 'Perinatales', critical: false, q: '¿Tiene alguna enfermedad crónica o alergias conocidas?', a: 'Ninguna doctor, es una niña muy sana y va al kínder donde varios niños tuvieron diarrea esta semana.', clue: 'Epidemiología: Brote en guardería/kínder; sin comorbilidades.' }
+        ],
+        explanation: 'Sofía presenta Gastroenteritis aguda con deshidratación moderada (inquieta, sedienta, ojos hundidos, mucosa seca, oliguria). El tratamiento indicado en México es Plan B de hidratación oral con Vida Suero Oral (75-100 mL/kg en 4 horas en tomas frecuentes con cuchara o jeringa) y suspender bebidas azucaradas.'
+      },
+      {
+        id: 2,
+        shortTitle: 'Caso 3: Recién Nacido 9 días',
+        tag: 'Neonatología',
+        patientSummary: 'Recién nacido masculino de 9 días de vida. Su madre nota que está "muy amarillo" y duerme demasiado.',
+        initialVitals: 'FC 150 lpm · FR 44 rpm · Temp 36.6 °C · Peso actual: 2,780 g. Ictericia hasta rodillas (Kramer III), mucosas secas, somnoliento.',
+        correctTEP: 'Disfunción del SNC / Alerta metabólica (Apariencia alterada por somnolencia)',
+        tepOptions: [
+          'Estable (los 3 lados normales)',
+          'Dificultad respiratoria',
+          'Disfunción del SNC / Alerta metabólica (Apariencia alterada por somnolencia)',
+          'Choque séptico refractario'
+        ],
+        correctDx: 'Ictericia neonatal secundaria a falla en técnica de lactancia y deshidratación',
+        dxOptions: [
+          'Ictericia fisiológica benigna sin intervención',
+          'Ictericia neonatal secundaria a falla en técnica de lactancia y deshidratación',
+          'Atresia de vías biliares',
+          'Sepsis neonatal tardía por neumococo'
+        ],
+        questions: [
+          { id: 'c3q1', cat: 'Perinatales', critical: true, q: '¿Cuánto pesó al nacer, cuántas semanas tuvo y cuál es el grupo sanguíneo de mamá y bebé?', a: 'Nació a las 39 SDG, pesó 3,200 g. Ambos somos O positivo. No tuvo problemas al nacer.', clue: 'Perinatales: RNT 3,200 g → pérdida ponderal actual de 420 g (13.1% del peso al nacer, patológica).' },
+          { id: 'c3q2', cat: 'Alimentación', critical: true, q: '¿Cómo está comiendo? ¿Cada cuánto pide pecho y siente que agarra bien?', a: 'Solo pecho, pero me duelen mucho los pezones, se duerme a los 3 minutos y casi no lo despierto en la noche.', clue: 'Lactancia: Mala técnica de agarre, tomas cortas e infrecuentes.' },
+          { id: 'c3q3', cat: 'Padecimiento Actual', critical: true, q: '¿Cuándo empezó el color amarillo y de qué color son sus evacuaciones y su orina?', a: 'Empezó al 4° día y ha ido bajando hasta las piernas. Solo mojó 2 pañales ayer con manchas anaranjadas y sus popós son oscuras y escasas.', clue: 'PA: Ictericia progresiva (Kramer III), oliguria con cristales de urato, evacuaciones escasas.' },
+          { id: 'c3q4', cat: 'Signos de Alarma', critical: true, q: '¿Ha tenido fiebre, llanto agudo inconsolable o arqueamiento de la espalda?', a: 'No ha tenido fiebre ni se arquea, pero cuesta trabajo despertarlo para comer.', clue: 'Alarma: Somnolencia marcada (requiere descartar hiperbilirrubinemia severa e hipoglucemia).' },
+          { id: 'c3q5', cat: 'Vacunas', critical: false, q: '¿Le aplicaron BCG y Hepatitis B al nacer y ya le tomaron el tamiz metabólico?', a: 'Sí, tiene ambas vacunas y le tomaron el tamiz al 4° día.', clue: 'Preventivo: Vacunas neonatales y tamiz metabólico realizados.' }
+        ],
+        explanation: 'Este recién nacido presenta una pérdida ponderal del 13.1% (>10% es patológico), oliguria con uratos y somnolencia, todo secundario a una técnica deficiente de lactancia que incrementa la circulación enterohepática de bilirrubina. Requiere medición urgente de bilirrubinas séricas y glucosa, hidratación, valoración de fototerapia según nomograma de Bhutani y asesoría intensiva de lactancia.'
+      }
+    ];
+
+    function renderSimCaseSelector() {
+      const box = document.getElementById('sim-case-selector');
+      box.innerHTML = simCases.map(c => {
+        const isActive = appState.activeSimCaseId === c.id;
+        const isDone = appState.completedCases.has(c.id);
+        return `
+          <button type="button" onclick="selectSimCase(${c.id})" class="p-4 rounded-xl text-left border transition ${isActive ? 'bg-cyan-500/15 border-cyan-500 text-white' : 'bg-[#0d1117] border-[#2a323d] text-gray-300 hover:bg-[#1f2630]'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider ${isActive ? 'text-cyan-300' : 'text-gray-400'}">${c.tag}</span>
+              ${isDone ? '<span class="text-xs font-bold text-emerald-400">✓ Completado</span>' : ''}
+            </div>
+            <div class="text-sm font-bold mt-1">${c.shortTitle}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSimCase(caseId) {
+      appState.activeSimCaseId = caseId;
+      renderSimCaseSelector();
+      renderActiveSimCase();
+    }
+
+    function renderActiveSimCase() {
+      const c = simCases[appState.activeSimCaseId];
+      const prog = appState.simProgress[c.id];
+
+      // Banner del paciente
+      document.getElementById('sim-patient-banner').innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">${c.shortTitle}</span>
+          <span class="text-xs text-amber-300 font-semibold">Triaje Inicial</span>
+        </div>
+        <p class="text-sm text-white font-medium">${c.patientSummary}</p>
+        <p class="text-xs text-gray-300 mt-2 bg-[#161b22] border border-[#2a323d] rounded-lg p-2.5"><strong>Signos y aspecto inicial:</strong> ${c.initialVitals}</p>
+      `;
+
+      // Categorías de preguntas
+      const categories = ['Padecimiento Actual', 'Perinatales', 'Alimentación', 'Vacunas', 'Signos de Alarma'];
+      document.getElementById('sim-category-tabs').innerHTML = categories.map(cat => `
+        <button type="button" onclick="setSimCategory('${cat}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${prog.activeCategory === cat ? 'bg-cyan-500 text-black border-cyan-400' : 'bg-[#0d1117] text-gray-300 border-[#2a323d] hover:text-white'}">
+          ${cat}
+        </button>
+      `).join('');
+
+      // Lista de preguntas de la categoría activa
+      const catQuestions = c.questions.filter(q => q.cat === prog.activeCategory);
+      document.getElementById('sim-questions-list').innerHTML = catQuestions.map(q => {
+        const asked = prog.askedIds.has(q.id);
+        return `
+          <button type="button" onclick="askSimQuestion('${q.id}')" class="w-full text-left p-3.5 rounded-xl border text-sm transition flex items-start justify-between gap-3 ${asked ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-[#0d1117] border-[#2a323d] text-gray-200 hover:border-cyan-500/50 hover:bg-[#1f2630]'}">
+            <span>${q.q}</span>
+            <span class="text-xs font-bold shrink-0 ${asked ? 'text-emerald-400' : 'text-cyan-400'}">${asked ? 'Preguntado ✓' : 'Preguntar →'}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Log de diálogo y Expediente en Vivo
+      const askedList = c.questions.filter(q => prog.askedIds.has(q.id));
+      const chatLog = document.getElementById('sim-chat-log');
+      if (askedList.length === 0) {
+        chatLog.innerHTML = `<div class="text-xs text-gray-400 italic p-3 bg-[#0d1117] rounded-xl border border-[#2a323d]">Selecciona una pregunta abajo para iniciar la entrevista con el familiar...</div>`;
+      } else {
+        chatLog.innerHTML = askedList.map(q => `
+          <div class="space-y-1.5">
+            <div class="bg-cyan-500/10 border border-cyan-500/25 rounded-xl p-3 text-xs sm:text-sm text-cyan-100">
+              <strong class="text-cyan-400">Médico:</strong> ${q.q}
+            </div>
+            <div class="bg-[#0d1117] border border-[#2a323d] rounded-xl p-3 text-xs sm:text-sm text-gray-200 ml-4">
+              <strong class="text-amber-300">Familiar:</strong> "${q.a}"
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('sim-clues-count').textContent = `${askedList.length}/${c.questions.length} datos`;
+      const recordEl = document.getElementById('sim-live-record');
+      if (askedList.length === 0) {
+        recordEl.innerHTML = `<p class="text-xs text-gray-400">Los hallazgos clínicos clave aparecerán aquí conforme interrogues al familiar.</p>`;
+      } else {
+        recordEl.innerHTML = askedList.map(q => `
+          <div class="p-2.5 rounded-lg bg-[#0d1117] border border-[#2a323d] text-xs text-gray-200">
+            <span class="text-emerald-400 font-bold">•</span> ${q.clue}
+          </div>
+        `).join('');
+      }
+
+      // Selects de TEP y Diagnóstico
+      const tepSel = document.getElementById('sim-tep-select');
+      tepSel.innerHTML = `<option value="">-- Selecciona clasificación del TEP --</option>` +
+        c.tepOptions.map(o => `<option value="${o}">${o}</option>`).join('');
+
+      const dxSel = document.getElementById('sim-dx-select');
+      dxSel.innerHTML = `<option value="">-- Selecciona diagnóstico principal --</option>` +
+        c.dxOptions.map(o => `<option value="${o}">${o}</option>`).join('');
+
+      const fb = document.getElementById('sim-feedback-box');
+      if (!prog.evaluated) {
+        fb.classList.add('hidden');
+      }
+    }
+
+    function setSimCategory(cat) {
+      appState.simProgress[appState.activeSimCaseId].activeCategory = cat;
+      renderActiveSimCase();
+    }
+
+    function askSimQuestion(qId) {
+      appState.simProgress[appState.activeSimCaseId].askedIds.add(qId);
+      renderActiveSimCase();
+    }
+
+    function resetCurrentSimCase() {
+      const id = appState.activeSimCaseId;
+      appState.simProgress[id] = { askedIds: new Set(), activeCategory: 'Padecimiento Actual', evaluated: false };
+      document.getElementById('sim-feedback-box').classList.add('hidden');
+      renderActiveSimCase();
+      showToast('Caso clínico reiniciado.', 'info');
+    }
+
+    function evaluateSimCase() {
+      const c = simCases[appState.activeSimCaseId];
+      const prog = appState.simProgress[c.id];
+      const chosenTep = document.getElementById('sim-tep-select').value;
+      const chosenDx = document.getElementById('sim-dx-select').value;
+
+      if (!chosenTep || !chosenDx) {
+        showToast('Selecciona tanto el TEP como el diagnóstico principal antes de evaluar.', 'warning');
+        return;
+      }
+
+      const tepOk = chosenTep === c.correctTEP;
+      const dxOk = chosenDx === c.correctDx;
+      const criticalQs = c.questions.filter(q => q.critical);
+      const askedCritical = criticalQs.filter(q => prog.askedIds.has(q.id));
+      const missedCritical = criticalQs.filter(q => !prog.askedIds.has(q.id));
+
+      prog.evaluated = true;
+      if (tepOk && dxOk) {
+        appState.completedCases.add(c.id);
+        renderSimCaseSelector();
+        updateGlobalProgress();
+      }
+
+      const fb = document.getElementById('sim-feedback-box');
+      fb.classList.remove('hidden');
+      fb.className = `rounded-xl p-4 border text-sm space-y-2.5 ${tepOk && dxOk ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-100' : 'bg-amber-500/10 border-amber-500/40 text-amber-100'}`;
+      fb.innerHTML = `
+        <div class="font-bold text-base">${tepOk && dxOk ? '✓ ¡Excelente razonamiento clínico!' : 'Revisa tu evaluación clínica'}</div>
+        <div><strong>TEP:</strong> ${tepOk ? 'Correcto ✓' : `Incorrecto. Correcto: ${c.correctTEP}`}</div>
+        <div><strong>Diagnóstico:</strong> ${dxOk ? 'Correcto ✓' : `Incorrecto. Correcto: ${c.correctDx}`}</div>
+        <div><strong>Preguntas críticas realizadas:</strong> ${askedCritical.length} / ${criticalQs.length}</div>
+        ${missedCritical.length > 0 ? `<div class="text-xs text-red-300"><strong>Te faltó indagar:</strong> ${missedCritical.map(m => m.cat).join(', ')}.</div>` : '<div class="text-xs text-emerald-300"><strong>¡Completaste todas las preguntas críticas!</strong></div>'}
+        <div class="pt-2 border-t border-white/10 text-xs text-gray-200"><strong>Perla del caso:</strong> ${c.explanation}</div>
+      `;
+    }
+
+    /* =======================================================================
+       MÓDULO 4: CONSTRUCTOR PRÁCTICO DE HISTORIA CLÍNICA (NOM-004)
+    ======================================================================= */
+    const nomFields = [
+      { id: 'ficha', label: 'Ficha ID', check: () => val('hc-nombre') && val('hc-edad') && val('hc-informante') },
+      { id: 'ahf', label: 'AHF', check: () => val('hc-ahf').length >= 10 },
+      { id: 'apnp', label: 'APNP', check: () => val('hc-apnp').length >= 15 },
+      { id: 'app', label: 'APP', check: () => val('hc-app').length >= 8 },
+      { id: 'pa', label: 'Padecimiento Actual', check: () => val('hc-pa').length >= 15 },
+      { id: 'ef', label: 'Exploración Física', check: () => val('hc-ef').length >= 15 },
+      { id: 'dx', label: 'Diagnósticos', check: () => val('hc-dx').length >= 10 },
+      { id: 'plan', label: 'Plan y Alarma', check: () => val('hc-plan').length >= 15 }
+    ];
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function updateNOMCheck() {
+      let done = 0;
+      const badges = nomFields.map(f => {
+        const ok = f.check();
+        if (ok) done++;
+        return `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-[#161b22] text-gray-400 border-[#2a323d]'}">${ok ? '✓' : '○'} ${f.label}</span>`;
+      }).join('');
+
+      const pct = Math.round((done / nomFields.length) * 100);
+      document.getElementById('nom-completeness-bar').style.width = `${pct}%`;
+      document.getElementById('nom-completeness-label').textContent = `${pct}% completado (${done}/${nomFields.length} bloques críticos)`;
+      document.getElementById('nom-completeness-label').className = `text-sm font-bold ${pct === 100 ? 'text-emerald-400' : 'text-amber-400'}`;
+      document.getElementById('nom-checklist').innerHTML = badges;
+    }
+
+    function loadExampleHC() {
+      document.getElementById('hc-nombre').value = 'Emiliano Ramírez López';
+      document.getElementById('hc-edad').value = '1 año 4 meses';
+      document.getElementById('hc-sexo').value = 'Masculino';
+      document.getElementById('hc-informante').value = 'Madre (Ana López), confiabilidad buena';
+      document.getElementById('hc-ahf').value = 'Madre de 29 años sana; padre de 31 años con rinitis alérgica. Sin consanguinidad, sin malformaciones ni muertes infantiles previas.';
+      document.getElementById('hc-apnp').value = 'G1P1, control prenatal regular (8 consultas), ácido fólico y hierro. RNT 39 SDG por parto eutócico, APGAR 8/9, peso 3,250 g, talla 50 cm, PC 34.5 cm. Tamices metabólico, auditivo, cardíaco y oftalmológico normales. LME 6 meses, ablactación a los 6m, integrado a dieta familiar. Desarrollo psicomotor acorde (camina, dice 12 palabras). Esquema Nacional de Vacunación completo para la edad (verificado en Cartilla).';
+      document.getElementById('hc-app').value = 'Niega exantemáticas, hospitalizaciones, cirugías, traumatismos, transfusiones y alergias conocidas.';
+      document.getElementById('hc-pa').value = 'Inicia hace 48 horas con rinorrea hialina, fiebre cuantificada de 38.4 °C y llanto nocturno con manipulación del pabellón auricular derecho. Madre administró paracetamol 15 mg/kg/dosis hace 6 h. Disminución leve del apetito, diuresis conservada (6 pañales/día).';
+      document.getElementById('hc-ef').value = 'TEP estable. FC 118 lpm, FR 28 rpm, Temp 37.9 °C, SatO2 98%. Peso 10.8 kg (p50), Talla 80 cm (p50). Fontanela anterior cerrada. Cardiopulmonar sin estertores ni sibilancias. Abdomen blando, no doloroso. Otoscopia derecha: membrana timpánica hiperémica, abombada, con pérdida del reflejo luminoso. Faringe levemente hiperémica sin exudados.';
+      document.getElementById('hc-dx').value = '1) Otitis media aguda derecha no complicada. 2) Eutrófico (peso y talla en p50). 3) Desarrollo psicomotor adecuado para la edad. 4) Esquema de vacunación completo.';
+      document.getElementById('hc-plan').value = 'Amoxicilina 80 mg/kg/día VO dividida c/12 h por 7 días. Paracetamol 15 mg/kg/dosis c/6-8 h en caso de fiebre o dolor. Hidratación oral libre. Cita de control en 48-72 h. Signos de alarma explicados a la madre: fiebre persistente >48 h, otorrea purulenta, eritema retroauricular, letargo o rechazo a la vía oral.';
+      updateNOMCheck();
+      generateFormattedHC();
+      showToast('Caso de ejemplo cargado correctamente.', 'success');
+    }
+
+    function clearHCForm() {
+      document.querySelectorAll('.hc-input').forEach(el => el.value = '');
+      document.getElementById('hc-output').value = '';
+      updateNOMCheck();
+      showToast('Formulario limpiado.', 'info');
+    }
+
+    function generateFormattedHC() {
+      const text = `HISTORIA CLÍNICA PEDIÁTRICA (NOM-004-SSA3-2012)
+============================================================
+1. FICHA DE IDENTIFICACIÓN
+- Nombre: ${val('hc-nombre') || 'No especificado'}
+- Edad: ${val('hc-edad') || 'No especificada'} | Sexo: ${val('hc-sexo') || 'No especificado'}
+- Informante: ${val('hc-informante') || 'No especificado'}
+
+2. ANTECEDENTES HEREDOFAMILIARES (AHF)
+${val('hc-ahf') || 'No especificado'}
+
+3. ANTECEDENTES PERSONALES NO PATOLÓGICOS (APNP)
+${val('hc-apnp') || 'No especificado'}
+
+4. ANTECEDENTES PERSONALES PATOLÓGICOS (APP)
+${val('hc-app') || 'No especificado'}
+
+5. PADECIMIENTO ACTUAL E IPAS
+${val('hc-pa') || 'No especificado'}
+
+6. EXPLORACIÓN FÍSICA Y SOMATOMETRÍA
+${val('hc-ef') || 'No especificado'}
+
+7. DIAGNÓSTICOS INTEGRALES
+${val('hc-dx') || 'No especificado'}
+
+8. PLAN TERAPÉUTICO Y SIGNOS DE ALARMA
+${val('hc-plan') || 'No especificado'}
+============================================================`;
+      document.getElementById('hc-output').value = text;
+      showToast('Nota clínica generada.', 'success');
+    }
+
+    function copyGeneratedHC() {
+      const output = document.getElementById('hc-output');
+      if (!output.value.trim()) {
+        generateFormattedHC();
+      }
+      output.select();
+      output.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Historia clínica copiada al portapapeles.', 'success');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente; selecciona el texto manualmente.', 'warning');
+      }
+    }
+
+    /* =======================================================================
+       MÓDULO 5: RETO CLÍNICO (QUIZ DE 10 PREGUNTAS)
+    ======================================================================= */
+    const quizQuestions = [
+      {
+        q: '1. Al explorar a un lactante de 11 meses que se encuentra tranquilo en el regazo de su madre, ¿cuál es el orden más recomendable?',
+        opts: ['Iniciar con otoscopia y faringe para terminar rápido', 'Auscultar corazón y pulmones primero, y dejar oídos y faringe al final', 'Colocarlo inmediatamente en la mesa de exploración sin su madre', 'Evaluar reflejo de Moro antes de los signos vitales'],
+        correct: 1,
+        rationale: 'En pediatría la exploración va de lo menos invasivo a lo más molesto. Auscultar primero en brazos de la madre permite valorar ruidos cardíacos y pulmonares sin el artefacto del llanto.'
+      },
+      {
+        q: '2. Un recién nacido a término al minuto 1 tiene cuerpo rosado con extremidades azules (1), FC 115 lpm (2), mueca al estímulo (1), flexión leve de extremidades (1) y llanto vigoroso (2). ¿Cuál es su APGAR?',
+        opts: ['5 puntos', '6 puntos', '7 puntos', '8 puntos'],
+        correct: 2,
+        rationale: 'Suma: Apariencia (1) + Pulso (2) + Gesticulación (1) + Actividad (1) + Respiración (2) = 7 puntos (adaptación normal).'
+      },
+      {
+        q: '3. En la escala de Silverman-Anderson, ¿qué significa un puntaje de 8 en un recién nacido?',
+        opts: ['Sin dificultad respiratoria', 'Dificultad respiratoria leve', 'Dificultad respiratoria moderada', 'Dificultad respiratoria severa'],
+        correct: 3,
+        rationale: 'A diferencia del APGAR, en Silverman-Anderson a mayor puntaje mayor gravedad: 0 sin dificultad, 1-3 leve, 4-6 moderada y 7-10 severa.'
+      },
+      {
+        q: '4. Según el Triángulo de Evaluación Pediátrica (TEP), un niño con Apariencia alterada (letargo), Trabajo respiratorio normal y Circulación normal se clasifica como:',
+        opts: ['Dificultad respiratoria', 'Choque compensado', 'Disfunción del SNC o alteración metabólica', 'Paciente estable'],
+        correct: 2,
+        rationale: 'La alteración aislada de la Apariencia con respiración y circulación normales orienta a disfunción primaria del SNC, hipoglucemia o intoxicación.'
+      },
+      {
+        q: '5. De acuerdo con el Esquema Nacional de Vacunación de México, ¿qué vacunas se aplican a los 2 meses de edad?',
+        opts: ['BCG y Hepatitis B', 'Hexavalente acelular, Rotavirus y Neumocócica conjugada', 'SRP, DPT e Influenza', 'Hexavalente y SRP únicamente'],
+        correct: 1,
+        rationale: 'A los 2 meses corresponden las primeras dosis de Hexavalente acelular, Rotavirus y Neumocócica conjugada.'
+      },
+      {
+        q: '6. ¿Cuál de los siguientes hallazgos representa una BANDERA ROJA del desarrollo psicomotor?',
+        opts: ['No caminar solo a los 11 meses', 'Ausencia de sostén cefálico a los 4 meses', 'No controlar esfínteres a los 18 meses', 'No saltar en un pie a los 2 años'],
+        correct: 1,
+        rationale: 'El sostén cefálico debe lograrse entre los 3 y 4 meses; su ausencia a los 4 meses es una bandera roja que amerita valoración neurológica/EDI.'
+      },
+      {
+        q: '7. ¿Cuál es la forma correcta de expresar la edad en la Ficha de Identificación de un paciente de 16 días de nacido?',
+        opts: ['0 años', 'Recién nacido de medio mes', '16 días de vida extrauterina', 'Lactante menor'],
+        correct: 2,
+        rationale: 'En menores de 28 días la edad debe expresarse con exactitud en días (y en horas si tiene <48 h), ya que la fisiología y patología cambian día a día.'
+      },
+      {
+        q: '8. ¿Qué maniobras específicas de exploración física buscan displasia del desarrollo de la cadera en menores de 3 meses?',
+        opts: ['Kernig y Brudzinski', 'Ortolani y Barlow', 'Murphy y McBurney', 'Rinne y Weber'],
+        correct: 1,
+        rationale: 'Barlow (luxa una cadera inestable) y Ortolani (reduce una cadera luxada) son las maniobras de tamizaje clínico para displasia del desarrollo de la cadera.'
+      },
+      {
+        q: '9. ¿Cuál es la diuresis mínima esperada normal en un lactante sano?',
+        opts: ['0.1 mL/kg/h', '1 a 2 mL/kg/h', '5 a 8 mL/kg/h', '10 mL/kg/h'],
+        correct: 1,
+        rationale: 'En lactantes la diuresis normal esperada es de 1 a 2 mL/kg/h; valores menores a 1 mL/kg/h sugieren oliguria/deshidratación.'
+      },
+      {
+        q: '10. Además del diagnóstico de la enfermedad actual, ¿qué otros 3 diagnósticos deben integrarse en una Historia Clínica Pediátrica completa?',
+        opts: ['Quirúrgico, estético y odontológico', 'Nutricional, del desarrollo psicomotor e inmunológico', 'Familiar, laboral y económico', 'Radiológico, laboratorial y genético'],
+        correct: 1,
+        rationale: 'El diagnóstico integral pediátrico siempre evalúa 4 ejes: patología actual (sindromático/etiológico), estado nutricional, desarrollo psicomotor y estado inmunológico.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      let correctCount = 0;
+
+      container.innerHTML = quizQuestions.map((q, idx) => {
+        const chosen = appState.quizAnswers[idx];
+        const answered = chosen !== undefined;
+        const isCorrect = chosen === q.correct;
+        if (answered && isCorrect) correctCount++;
+
+        return `
+          <div class="bg-[#161b22] border ${answered ? (isCorrect ? 'border-emerald-500/40' : 'border-red-500/40') : 'border-[#2a323d]'} rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm sm:text-base font-bold text-white">${q.q}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.opts.map((opt, optIdx) => {
+                let btnClass = 'bg-[#0d1117] border-[#2a323d] text-gray-200 hover:border-cyan-500/50 hover:bg-[#1f2630]';
+                if (answered) {
+                  if (optIdx === q.correct) {
+                    btnClass = 'bg-emerald-500/20 border-emerald-500 text-emerald-200 font-semibold';
+                  } else if (optIdx === chosen && chosen !== q.correct) {
+                    btnClass = 'bg-red-500/20 border-red-500 text-red-200';
+                  } else {
+                    btnClass = 'bg-[#0d1117] border-[#2a323d] text-gray-500';
+                  }
+                }
+                return `
+                  <button type="button" ${answered ? 'disabled' : ''} onclick="answerQuiz(${idx}, ${optIdx})" class="text-left p-3.5 rounded-xl border text-xs sm:text-sm transition ${btnClass}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${answered ? `
+              <div class="p-3.5 rounded-xl text-xs sm:text-sm border ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-red-500/10 border-red-500/30 text-red-200'}">
+                <strong>${isCorrect ? '✓ ¡Correcto!' : '✕ Incorrecto.'}</strong> ${q.rationale}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quiz-score-display').textContent = `${correctCount} / ${quizQuestions.length}`;
+      updateGlobalProgress();
+    }
+
+    function answerQuiz(qIdx, optIdx) {
+      appState.quizAnswers[qIdx] = optIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      appState.quizAnswers = {};
+      renderQuiz();
+      showToast('Reto clínico reiniciado.', 'info');
+    }
+
+    /* =======================================================================
+       INICIALIZACIÓN AL CARGAR LA PÁGINA
+    ======================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderGuideSections();
+      renderVitalsSelector('rn');
+      renderApgar();
+      renderSilverman();
+      renderMilestones('RN');
+      renderSimCaseSelector();
+      renderActiveSimCase();
+      updateNOMCheck();
+      renderQuiz();
+      updateGlobalProgress();
+    });
+  </script>
+</body>
+</html>

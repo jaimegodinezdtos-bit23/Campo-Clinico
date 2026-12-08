@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atlas Interactivo y Simulador Fisiológico-Farmacológico del SRAA y Antihipertensivos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-obsidian: #050811;
+            --surface-1: #0c1220;
+            --surface-2: #111827;
+            --border-subtle: rgba(148, 163, 184, 0.14);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-obsidian);
+            color: #f8fafc;
+        }
+
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .surface-card {
+            background-color: var(--surface-1);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .surface-elevated {
+            background-color: var(--surface-2);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Animaciones de flujo fisiológico en SVG */
+        @keyframes flowParticles {
+            to {
+                stroke-dashoffset: -36;
+            }
+        }
+
+        .flow-line {
+            stroke-dasharray: 8 6;
+            animation: flowParticles 1.2s linear infinite;
+            transition: stroke 0.35s ease, opacity 0.35s ease, stroke-width 0.35s ease;
+        }
+
+        .flow-line-slow {
+            stroke-dasharray: 6 8;
+            animation: flowParticles 2.6s linear infinite;
+            transition: stroke 0.35s ease, opacity 0.35s ease, stroke-width 0.35s ease;
+        }
+
+        .flow-line-blocked {
+            stroke-dasharray: 3 8;
+            animation: none !important;
+            opacity: 0.18 !important;
+        }
+
+        /* Nodos anatómicos interactivos */
+        .sraa-node {
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s ease, opacity 0.3s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .sraa-node:hover {
+            transform: scale(1.03);
+            filter: brightness(1.14) drop-shadow(0 0 14px rgba(56, 189, 248, 0.4));
+        }
+
+        .sraa-node-active {
+            filter: brightness(1.18) drop-shadow(0 0 18px rgba(45, 212, 191, 0.85));
+        }
+
+        .sraa-node-dimmed {
+            opacity: 0.22;
+        }
+
+        /* Escudos de bloqueo farmacológico en el SVG */
+        .drug-badge-svg {
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @keyframes pulseLock {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .pulse-lock {
+            animation: pulseLock 2.2s infinite ease-in-out;
+        }
+
+        /* Transiciones suaves para el glomérulo */
+        .glom-transition {
+            transition: all 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Transición suave de pestañas */
+        .tab-panel {
+            animation: fadeInTab 0.25s ease-out;
+        }
+
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scrollbar clínico */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- =========================================================================
+         ENCABEZADO ESTÁTICO (SIN STICKY) + NAVEGACIÓN POR 4 PESTAÑAS PRINCIPALES
+         ========================================================================= -->
+    <header class="border-b border-slate-800/80 bg-[#070c18]">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5 space-y-6">
+            <!-- Identidad del Atlas -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 via-sky-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-950/60 font-extrabold text-white text-sm tracking-tight mono-font border border-white/10">
+                        SRAA
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 rounded-full">Fisiología Molecular</span>
+                            <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-sky-500/10 text-sky-300 border border-sky-500/25 rounded-full">Farmacología Clínica</span>
+                            <span class="px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/25 rounded-full">Práctica UMF</span>
+                        </div>
+                        <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
+                            Atlas Interactivo y Simulador del SRAA y Antihipertensivos
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 text-xs text-slate-400">
+                    <div class="surface-elevated px-3.5 py-2 rounded-xl flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Simulador Fisiológico en Tiempo Real</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Navegación por 4 Pestañas (Tabs) -->
+            <nav aria-label="Módulos principales" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="switchMainTab('atlas')" id="tab-btn-atlas" class="main-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border text-left transition-all">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mono-font bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">01</span>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Atlas SRAA y Simulador</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">Mapa molecular, guía y fármacos</div>
+                    </div>
+                </button>
+
+                <button onclick="switchMainTab('glomerulo')" id="tab-btn-glomerulo" class="main-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border text-left transition-all">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mono-font bg-sky-500/20 text-sky-300 border border-sky-500/30">02</span>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Hemodinamia Glomerular</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">Arteriola aferente vs. eferente</div>
+                    </div>
+                </button>
+
+                <button onclick="switchMainTab('matriz')" id="tab-btn-matriz" class="main-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border text-left transition-all">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mono-font bg-amber-500/20 text-amber-300 border border-amber-500/30">03</span>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Matriz Bioquímica (↑/↓)</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">Comparativa rápida ENARM</div>
+                    </div>
+                </button>
+
+                <button onclick="switchMainTab('retos')" id="tab-btn-retos" class="main-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border text-left transition-all">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold mono-font bg-purple-500/20 text-purple-300 border border-purple-500/30">04</span>
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Retos Clínicos UMF</div>
+                        <div class="text-[11px] text-slate-400 hidden sm:block">4 casos integradores con puntaje</div>
+                    </div>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- =========================================================================
+             TAB 1: ATLAS ANATÓMICO-MOLECULAR SRAA + RECORRIDO GUIADO + SIMULADOR
+             ========================================================================= -->
+        <section id="panel-atlas" class="tab-panel space-y-6">
+
+            <!-- BARRA DE RECORRIDO PEDAGÓGICO GUIADO (6 PASOS) -->
+            <div class="surface-card rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-bold uppercase tracking-wider">
+                            Recorrido Pedagógico
+                        </span>
+                        <h2 id="step-title" class="text-sm sm:text-base font-bold text-white">
+                            Vista Libre: Explora cualquier órgano o inicia el recorrido de 6 pasos
+                        </h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="changeGuidedStep(-1)" class="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700/80 transition">
+                            ◀ Anterior
+                        </button>
+                        <button onclick="changeGuidedStep(1)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-950/50 transition">
+                            Siguiente Paso ▶
+                        </button>
+                        <button onclick="setGuidedStep(0)" id="step-btn-0" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold border border-slate-700/70 transition">
+                            Vista Libre
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botones numerados del 1 al 6 -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <button onclick="setGuidedStep(1)" id="step-btn-1" class="step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition">
+                        <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider mono-font">Paso 01</div>
+                        <div class="text-xs font-semibold text-slate-100 mt-0.5 truncate">3 Gatillos Renina</div>
+                    </button>
+                    <button onclick="setGuidedStep(2)" id="step-btn-2" class="step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition">
+                        <div class="text-[10px] font-bold text-sky-400 uppercase tracking-wider mono-font">Paso 02</div>
+                        <div class="text-xs font-semibold text-slate-100 mt-0.5 truncate">Hígado y Ang I</div>
+                    </button>
+                    <button onclick="setGuidedStep(3)" id="step-btn-3" class="step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition">
+                        <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider mono-font">Paso 03</div>
+                        <div class="text-xs font-semibold text-slate-100 mt-0.5 truncate">Pulmón: ECA</div>
+                    </button>
+                    <button onclick="setGuidedStep(4)" id="step-btn-4" class="step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition">
+                        <div class="text-[10px] font-bold text-rose-400 uppercase tracking-wider mono-font">Paso 04</div>
+                        <div class="text-xs font-semibold text-slate-100 mt-0.5 truncate">Acciones Ang II</div>
+                    </button>
+                    <button onclick="setGuidedStep(5)" id="step-btn-5" class="step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition">
+                        <div class="text-[10px] font-bold text-purple-400 uppercase tracking-wider mono-font">Paso 05</div>
+                        <div class="text-xs font-semibold text-slate-100 mt-0.5 truncate">Aldosterona</div>
+                    </button>
+                    <button onclick="setGuidedStep(6)" id="step-btn-6" class="step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition">
+                        <div class="text-[10px] font-bold text-teal-400 uppercase tracking-wider mono-font">Paso 06</div>
+                        <div class="text-xs font-semibold text-slate-100 mt-0.5 truncate">Dianas Fármacos</div>
+                    </button>
+                </div>
+
+                <!-- Tarjeta Narrativa Clara -->
+                <div id="step-narrative-box" class="bg-[#070b15] border border-slate-800/90 rounded-xl px-4 py-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    <strong class="text-emerald-300">Modo Exploración Libre:</strong> Haz clic sobre cualquier órgano o molécula del diagrama para abrir su ficha histológica y farmacológica debajo, o activa los antihipertensivos en el panel derecho para visualizar los bloqueos moleculares en vivo.
+                </div>
+            </div>
+
+            <!-- GRILLA PRINCIPAL 12 COLUMNAS: 8 IZQUIERDA (MAPA + INSPECTOR) / 4 DERECHA (SIMULADOR) -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                <!-- COLUMNA IZQUIERDA (8 COLS) -->
+                <div class="xl:col-span-8 space-y-6">
+
+                    <!-- CONTENEDOR DEL MAPA ANATÓMICO SVG (viewBox 1120x760) -->
+                    <div class="surface-card rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
+                            <div>
+                                <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Mapa Anatómico-Molecular Interactivo</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Selecciona cualquier nodo para inspeccionar receptores, segundos mensajeros y correlación clínica</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-4 text-[11px] text-slate-300">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Eje Vasoconstrictor / AT1</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Renina / Aldosterona</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Vía Protectora / NO</span>
+                            </div>
+                        </div>
+
+                        <!-- LIENZO SVG AMPLIO Y SIN SOLAPAMIENTOS -->
+                        <div class="relative w-full rounded-2xl overflow-hidden bg-[#050811] border border-slate-800/90 select-none">
+                            <svg id="sraa-master-svg" viewBox="0 0 1120 760" class="w-full h-auto block">
+                                <defs>
+                                    <!-- Flechas Semánticas -->
+                                    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+                                    </marker>
+                                    <marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+                                    </marker>
+                                    <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                                    </marker>
+                                    <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                    </marker>
+                                    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc" />
+                                    </marker>
+
+                                    <!-- Gradientes Sutiles y Profesionales -->
+                                    <linearGradient id="g-sns" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#2e1065" />
+                                        <stop offset="100%" stop-color="#170836" />
+                                    </linearGradient>
+                                    <linearGradient id="g-liver" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#4c0519" />
+                                        <stop offset="100%" stop-color="#270611" />
+                                    </linearGradient>
+                                    <linearGradient id="g-kidney" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#7c2d12" />
+                                        <stop offset="100%" stop-color="#3b1307" />
+                                    </linearGradient>
+                                    <linearGradient id="g-lung" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#0c4a6e" />
+                                        <stop offset="100%" stop-color="#062238" />
+                                    </linearGradient>
+                                    <linearGradient id="g-ang2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#881337" />
+                                        <stop offset="100%" stop-color="#4c0519" />
+                                    </linearGradient>
+                                    <linearGradient id="g-vessel" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#9f1239" />
+                                        <stop offset="100%" stop-color="#450a1b" />
+                                    </linearGradient>
+                                    <linearGradient id="g-adrenal" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#92400e" />
+                                        <stop offset="100%" stop-color="#421c06" />
+                                    </linearGradient>
+                                    <linearGradient id="g-nephron" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#115e59" />
+                                        <stop offset="100%" stop-color="#042f2e" />
+                                    </linearGradient>
+                                    <linearGradient id="g-protect" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#065f46" />
+                                        <stop offset="100%" stop-color="#022c22" />
+                                    </linearGradient>
+                                </defs>
+
+                                <!-- Fondo con retícula sutil -->
+                                <rect x="0" y="0" width="1120" height="760" fill="#050811" />
+                                <g stroke="#0f172a" stroke-width="1" opacity="0.7">
+                                    <line x1="0" y1="190" x2="1120" y2="190" />
+                                    <line x1="0" y1="380" x2="1120" y2="380" />
+                                    <line x1="0" y1="570" x2="1120" y2="570" />
+                                    <line x1="280" y1="0" x2="280" y2="760" />
+                                    <line x1="560" y1="0" x2="560" y2="760" />
+                                    <line x1="840" y1="0" x2="840" y2="760" />
+                                </g>
+
+                                <!-- ===============================================================
+                                     CAPA 1: CURVAS BÉZIER ANIMADAS DE FLUJO FISIOLÓGICO
+                                     =============================================================== -->
+                                <g id="svg-flow-paths">
+                                    <!-- 1. SNS -> Aparato Yuxtaglomerular (Estímulo Beta-1) -->
+                                    <path id="path-sns-jga" d="M 145,134 L 145,256" stroke="#c084fc" stroke-width="3.2" fill="none" marker-end="url(#arr-purple)" class="flow-line" />
+
+                                    <!-- 2. Hígado (Angiotensinógeno) -> Angiotensina I -->
+                                    <path id="path-liver-ang1" d="M 415,134 C 415,175 470,185 470,226" stroke="#38bdf8" stroke-width="3" fill="none" marker-end="url(#arr-sky)" class="flow-line" />
+
+                                    <!-- 3. Aparato Yuxtaglomerular (Renina) -> Angiotensina I -->
+                                    <path id="path-renin-ang1" d="M 260,312 C 325,312 340,270 385,270" stroke="#f59e0b" stroke-width="3.5" fill="none" marker-end="url(#arr-amber)" class="flow-line" />
+
+                                    <!-- 4. Angiotensina I -> Pulmón / ECA -->
+                                    <path id="path-ang1-eca" d="M 555,235 C 595,180 615,140 650,115" stroke="#f59e0b" stroke-width="3.5" fill="none" marker-end="url(#arr-amber)" class="flow-line" />
+
+                                    <!-- 5. Pulmón (ECA) -> Angiotensina II -->
+                                    <path id="path-eca-ang2" d="M 765,144 L 765,286" stroke="#f43f5e" stroke-width="4" fill="none" marker-end="url(#arr-rose)" class="flow-line" />
+
+                                    <!-- 6. Bradicinina -> Degradación por ECA -->
+                                    <path id="path-bradykinin" d="M 940,89 L 884,89" stroke="#10b981" stroke-width="2.8" fill="none" marker-end="url(#arr-emerald)" class="flow-line" />
+
+                                    <!-- 7. Vía Protectora: Ang II -> ECA2 / AT2 / Mas -->
+                                    <path id="path-ang2-at2" d="M 670,334 C 615,345 595,380 562,395" stroke="#10b981" stroke-width="2.6" fill="none" marker-end="url(#arr-emerald)" class="flow-line-slow" />
+
+                                    <!-- 8. Ang II -> Músculo Liso Vascular (Receptor AT1) -->
+                                    <path id="path-ang2-vessel" d="M 860,334 C 925,334 975,365 975,426" stroke="#f43f5e" stroke-width="3.8" fill="none" marker-end="url(#arr-rose)" class="flow-line" />
+
+                                    <!-- 9. Ang II -> Hipotálamo / ADH -->
+                                    <path id="path-ang2-adh" d="M 710,374 C 660,445 565,510 515,576" stroke="#38bdf8" stroke-width="2.6" fill="none" marker-end="url(#arr-sky)" class="flow-line-slow" />
+
+                                    <!-- 10. Ang II -> Corteza Suprarrenal -->
+                                    <path id="path-ang2-adrenal" d="M 765,374 L 745,516" stroke="#f43f5e" stroke-width="3.5" fill="none" marker-end="url(#arr-rose)" class="flow-line" />
+
+                                    <!-- 11. Corteza Suprarrenal (Aldosterona) -> Nefrona Distal -->
+                                    <path id="path-aldosterone-nephron" d="M 635,595 C 535,595 450,615 352,615" stroke="#f59e0b" stroke-width="3.5" fill="none" marker-end="url(#arr-amber)" class="flow-line" />
+                                </g>
+
+                                <!-- ===============================================================
+                                     CAPA 2: 11 NODOS ANATÓMICOS Y MOLECULARES (TEXTO LIMPIO)
+                                     =============================================================== -->
+
+                                <!-- NODO 1: SNS / CORAZÓN -->
+                                <g id="node-sns" onclick="selectNode('sns')" class="sraa-node">
+                                    <rect x="30" y="34" width="230" height="100" rx="16" fill="url(#g-sns)" stroke="#a855f7" stroke-width="2" />
+                                    <text x="48" y="64" fill="#f3e8ff" font-size="13" font-weight="800">SNS / CORAZÓN</text>
+                                    <text x="48" y="83" fill="#d8b4fe" font-size="11" font-weight="600">Terminales Noradrenérgicas</text>
+                                    <rect x="48" y="96" width="194" height="24" rx="6" fill="#0f0724" fill-opacity="0.7" />
+                                    <text x="145" y="112" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="600">Receptor β1 (Gs → ↑AMPc)</text>
+                                </g>
+
+                                <!-- NODO 2: HÍGADO -->
+                                <g id="node-higado" onclick="selectNode('higado')" class="sraa-node">
+                                    <rect x="305" y="34" width="220" height="100" rx="16" fill="url(#g-liver)" stroke="#fb7185" stroke-width="2" />
+                                    <text x="323" y="64" fill="#ffe4e6" font-size="13" font-weight="800">HÍGADO (Hepatocitos)</text>
+                                    <text x="323" y="83" fill="#fda4af" font-size="11" font-weight="600">Angiotensinógeno (452 aa)</text>
+                                    <rect x="323" y="96" width="184" height="24" rx="6" fill="#21050d" fill-opacity="0.7" />
+                                    <text x="415" y="112" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="600">α2-Globulina Plasmática</text>
+                                </g>
+
+                                <!-- NODO 3: APARATO YUXTAGLOMERULAR -->
+                                <g id="node-yuxta" onclick="selectNode('yuxta')" class="sraa-node">
+                                    <rect x="30" y="256" width="230" height="122" rx="16" fill="url(#g-kidney)" stroke="#fb923c" stroke-width="2.2" />
+                                    <text x="48" y="286" fill="#ffedd5" font-size="13" font-weight="800">RIÑÓN: AP. YUXTAGLOM.</text>
+                                    <text x="48" y="305" fill="#fdba74" font-size="11.5" font-weight="700">Secreción de RENINA</text>
+                                    <text x="48" y="328" fill="#fed7aa" font-size="11">• ↓ Perfusión Aferente (Baro)</text>
+                                    <text x="48" y="346" fill="#fed7aa" font-size="11">• ↓ NaCl Mácula Densa (PGE2)</text>
+                                    <text x="48" y="364" fill="#fed7aa" font-size="11">• Estímulo Simpático β1</text>
+                                </g>
+
+                                <!-- NODO 4: ANGIOTENSINA I -->
+                                <g id="node-ang1" onclick="selectNode('ang1')" class="sraa-node">
+                                    <rect x="385" y="226" width="175" height="84" rx="16" fill="#111827" stroke="#fbbf24" stroke-width="2" />
+                                    <text x="472" y="256" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="800">ANGIOTENSINA I</text>
+                                    <text x="472" y="275" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="600">Decapéptido (10 aa)</text>
+                                    <text x="472" y="295" text-anchor="middle" fill="#94a3b8" font-size="10.5">Precursor inactivo</text>
+                                </g>
+
+                                <!-- NODO 5: ENDOTELIO PULMONAR (ECA) -->
+                                <g id="node-pulmon" onclick="selectNode('pulmon')" class="sraa-node">
+                                    <rect x="650" y="34" width="234" height="110" rx="16" fill="url(#g-lung)" stroke="#38bdf8" stroke-width="2.2" />
+                                    <text x="668" y="64" fill="#e0f2fe" font-size="13" font-weight="800">ENDOTELIO PULMONAR</text>
+                                    <text x="668" y="83" fill="#7dd3fc" font-size="11.5" font-weight="700">Enzima ECA (Cineminasa II)</text>
+                                    <text x="668" y="106" fill="#f1f5f9" font-size="11">• Convierte Ang I → Ang II</text>
+                                    <text x="668" y="125" fill="#6ee7b7" font-size="11">• Degrada Bradicinina (Zn²⁺)</text>
+                                </g>
+
+                                <!-- NODO 6: BRADICININA -->
+                                <g id="node-bradicinina" onclick="selectNode('pulmon')" class="sraa-node">
+                                    <rect x="940" y="44" width="150" height="90" rx="16" fill="url(#g-protect)" stroke="#10b981" stroke-width="2" />
+                                    <text x="1015" y="72" text-anchor="middle" fill="#d1fae5" font-size="12.5" font-weight="800">BRADICININA</text>
+                                    <text x="1015" y="92" text-anchor="middle" fill="#6ee7b7" font-size="11">Receptor B2</text>
+                                    <text x="1015" y="112" text-anchor="middle" fill="#ecfdf5" font-size="11">↑ NO y ↑ PGI2</text>
+                                </g>
+
+                                <!-- NODO 7: ANGIOTENSINA II -->
+                                <g id="node-ang2" onclick="selectNode('ang2')" class="sraa-node">
+                                    <rect x="670" y="286" width="190" height="88" rx="16" fill="url(#g-ang2)" stroke="#f43f5e" stroke-width="2.5" />
+                                    <text x="765" y="316" text-anchor="middle" fill="#ffe4e6" font-size="13.5" font-weight="800">ANGIOTENSINA II</text>
+                                    <text x="765" y="336" text-anchor="middle" fill="#fda4af" font-size="11" font-weight="700">Octapéptido Activo (8 aa)</text>
+                                    <text x="765" y="356" text-anchor="middle" fill="#fecdd3" font-size="10.5">Receptores AT1 y AT2</text>
+                                </g>
+
+                                <!-- NODO 8: VÍA PROTECTORA AT2 / MAS -->
+                                <g id="node-at2" onclick="selectNode('at2')" class="sraa-node">
+                                    <rect x="355" y="365" width="206" height="94" rx="16" fill="url(#g-protect)" stroke="#34d399" stroke-width="2" stroke-dasharray="5 3" />
+                                    <text x="458" y="393" text-anchor="middle" fill="#d1fae5" font-size="12.5" font-weight="800">VÍA PROTECTORA AT2 / Mas</text>
+                                    <text x="458" y="413" text-anchor="middle" fill="#6ee7b7" font-size="11">ECA2 → Angiotensina (1-7)</text>
+                                    <text x="458" y="435" text-anchor="middle" fill="#ecfdf5" font-size="11">Vasodilatación y Antifibrótico</text>
+                                </g>
+
+                                <!-- NODO 9: MÚSCULO LISO VASCULAR -->
+                                <g id="node-vasos" onclick="selectNode('vasos')" class="sraa-node">
+                                    <rect x="868" y="426" width="222" height="122" rx="16" fill="url(#g-vessel)" stroke="#fb7185" stroke-width="2.2" />
+                                    <text x="886" y="456" fill="#ffe4e6" font-size="13" font-weight="800">MÚSCULO LISO VASCULAR</text>
+                                    <text x="886" y="476" fill="#fda4af" font-size="11" font-weight="700">Arteriolas y Art. Eferente</text>
+                                    <text x="886" y="499" fill="#f8fafc" font-size="11">• Receptor AT1 (Gq → IP3)</text>
+                                    <text x="886" y="518" fill="#fde047" font-size="11">• Canal Ca²⁺ Tipo L (Cav1.2)</text>
+                                    <text x="886" y="537" fill="#fecdd3" font-size="11">• ↑ RVP, ↑ PA y ↑ PGC</text>
+                                </g>
+
+                                <!-- NODO 10: CORTEZA SUPRARRENAL -->
+                                <g id="node-suprarrenal" onclick="selectNode('suprarrenal')" class="sraa-node">
+                                    <rect x="635" y="516" width="208" height="114" rx="16" fill="url(#g-adrenal)" stroke="#fbbf24" stroke-width="2.2" />
+                                    <text x="653" y="546" fill="#fef3c7" font-size="13" font-weight="800">CORTEZA SUPRARRENAL</text>
+                                    <text x="653" y="566" fill="#fcd34d" font-size="11" font-weight="700">Zona Glomerulosa (AT1 / K⁺)</text>
+                                    <text x="653" y="589" fill="#fde68a" font-size="11.5" font-weight="700">→ Secreta ALDOSTERONA</text>
+                                    <text x="653" y="610" fill="#fed7aa" font-size="10.5">Induce Aldosterona Sintasa</text>
+                                </g>
+
+                                <!-- NODO 11: HIPOTÁLAMO / ADH -->
+                                <g id="node-hipotalamo" onclick="selectNode('hipotalamo')" class="sraa-node">
+                                    <rect x="385" y="576" width="215" height="104" rx="16" fill="url(#g-lung)" stroke="#38bdf8" stroke-width="2" />
+                                    <text x="403" y="605" fill="#e0f2fe" font-size="13" font-weight="800">HIPOTÁLAMO / ADH</text>
+                                    <text x="403" y="625" fill="#7dd3fc" font-size="11" font-weight="600">Órgano Subfornical</text>
+                                    <text x="403" y="647" fill="#f1f5f9" font-size="11">• Estimula Sed y Vasopresina</text>
+                                    <text x="403" y="665" fill="#6ee7b7" font-size="11">• Receptor V2 → Acuaporina-2</text>
+                                </g>
+
+                                <!-- NODO 12: NEFRONA DISTAL -->
+                                <g id="node-nefrona" onclick="selectNode('nefrona')" class="sraa-node">
+                                    <rect x="30" y="520" width="320" height="168" rx="16" fill="url(#g-nephron)" stroke="#2dd4bf" stroke-width="2.2" />
+                                    <text x="48" y="550" fill="#ccfbf1" font-size="13" font-weight="800">NEFRONA DISTAL (TCD Y COLECTOR)</text>
+                                    <text x="48" y="570" fill="#5eead4" font-size="11" font-weight="700">Balance Final de Na⁺, H₂O, K⁺ e H⁺</text>
+
+                                    <rect x="46" y="582" width="288" height="40" rx="8" fill="#042f2e" stroke="#14b8a6" stroke-width="1" />
+                                    <text x="58" y="600" fill="#99f6e4" font-size="11" font-weight="700">Asa (NKCC2) y TCD (NCC)</text>
+                                    <text x="58" y="615" fill="#cbd5e1" font-size="10.5">Reabsorción NaCl • Diana Diuréticos</text>
+
+                                    <rect x="46" y="630" width="288" height="44" rx="8" fill="#042f2e" stroke="#f59e0b" stroke-width="1.2" />
+                                    <text x="58" y="648" fill="#fde68a" font-size="11" font-weight="700">Célula Principal (Receptor MR)</text>
+                                    <text x="58" y="664" fill="#ecfdf5" font-size="10.5">↑ ENaC (Retiene Na⁺/H₂O) • ↑ ROMK (Tira K⁺)</text>
+                                </g>
+
+                                <!-- ===============================================================
+                                     CAPA 3: 7 ESCUDOS / CANDADOS FARMACOLÓGICOS EN ESPACIOS LIBRES
+                                     (Jamás tapan el texto de ningún nodo)
+                                     =============================================================== -->
+                                <g id="svg-drug-locks">
+                                    <!-- 1. Betabloqueador (entre SNS y Aparato Yuxtaglomerular) -->
+                                    <g id="lock-bb" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="52" y="172" width="186" height="44" rx="10" fill="#4c1d95" stroke="#e9d5ff" stroke-width="2" />
+                                        <text x="145" y="191" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🛡️ BETABLOQUEADOR</text>
+                                        <text x="145" y="207" text-anchor="middle" fill="#ddd6fe" font-size="9.5">Bloquea β1 → ↓AMPc → ↓Renina</text>
+                                    </g>
+
+                                    <!-- 2. Aliskiren IDR (entre Yuxtaglomerular y Ang I) -->
+                                    <g id="lock-idr" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="276" y="316" width="144" height="42" rx="10" fill="#78350f" stroke="#fde68a" stroke-width="2" />
+                                        <text x="348" y="335" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🛡️ ALISKIREN</text>
+                                        <text x="348" y="350" text-anchor="middle" fill="#fef3c7" font-size="9.5">Inhibe sitio Renina</text>
+                                    </g>
+
+                                    <!-- 3. IECA (entre Pulmón/ECA y Ang II) -->
+                                    <g id="lock-ieca" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="668" y="194" width="194" height="46" rx="10" fill="#065f46" stroke="#6ee7b7" stroke-width="2.2" />
+                                        <text x="765" y="214" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">🛡️ IECA (Enalapril)</text>
+                                        <text x="765" y="231" text-anchor="middle" fill="#a7f3d0" font-size="9.5">Bloquea ECA: ↓Ang II y ↑Bradic.</text>
+                                    </g>
+
+                                    <!-- 4. ARA-II (entre Ang II y Músculo Liso Vascular) -->
+                                    <g id="lock-ara2" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="880" y="338" width="194" height="46" rx="10" fill="#be123c" stroke="#fecdd3" stroke-width="2.2" />
+                                        <text x="977" y="358" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">🛡️ ARA-II (Losartán)</text>
+                                        <text x="977" y="375" text-anchor="middle" fill="#ffe4e6" font-size="9.5">Bloquea AT1 (Desvía a AT2)</text>
+                                    </g>
+
+                                    <!-- 5. Espironolactona ARM (entre Suprarrenal y Nefrona Distal) -->
+                                    <g id="lock-arm" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="415" y="492" width="196" height="44" rx="10" fill="#9a3412" stroke="#fed7aa" stroke-width="2.2" />
+                                        <text x="513" y="511" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🛡️ ESPIRONOLACTONA</text>
+                                        <text x="513" y="527" text-anchor="middle" fill="#ffedd5" font-size="9.5">Bloquea MR (Ahorra K⁺)</text>
+                                    </g>
+
+                                    <!-- 6. Tiazida / Asa (arriba de Nefrona Distal, espacio libre) -->
+                                    <g id="lock-tiazida" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="52" y="454" width="210" height="44" rx="10" fill="#0369a1" stroke="#bae6fd" stroke-width="2" />
+                                        <text x="157" y="473" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🛡️ TIAZIDA / ASA</text>
+                                        <text x="157" y="489" text-anchor="middle" fill="#e0f2fe" font-size="9.5">Bloquea NCC/NKCC2 → Natriuresis</text>
+                                    </g>
+
+                                    <!-- 7. Calcioantagonista BCC (debajo de Músculo Liso Vascular) -->
+                                    <g id="lock-bcc" opacity="0" pointer-events="none" class="drug-badge-svg pulse-lock">
+                                        <rect x="874" y="576" width="210" height="46" rx="10" fill="#1d4ed8" stroke="#bfdbfe" stroke-width="2.2" />
+                                        <text x="979" y="596" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">🛡️ CALCIOANTAGONISTA</text>
+                                        <text x="979" y="613" text-anchor="middle" fill="#dbeafe" font-size="9.5">Bloquea Canal Ca²⁺ Tipo L (Cav1.2)</text>
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- FICHA INSPECTORA DEL ÓRGANO SELECCIONADO (GRID 2x2 LIMPIO) -->
+                    <div id="node-inspector-card" class="surface-card rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+                            <div class="flex items-center gap-3">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]"></span>
+                                <div>
+                                    <span id="insp-category" class="text-[11px] font-bold uppercase tracking-wider text-amber-400"></span>
+                                    <h3 id="insp-title" class="text-base sm:text-lg font-extrabold text-white mt-0.5"></h3>
+                                </div>
+                            </div>
+                            <span id="insp-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold mono-font"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="surface-elevated p-4 rounded-xl space-y-2">
+                                <div class="font-bold text-sky-400 text-xs uppercase tracking-wider">1. Anatomía e Histología Exacta</div>
+                                <p id="insp-anatomy" class="text-slate-300 leading-relaxed text-xs sm:text-[13px]"></p>
+                            </div>
+
+                            <div class="surface-elevated p-4 rounded-xl space-y-2">
+                                <div class="font-bold text-amber-400 text-xs uppercase tracking-wider">2. Mecanismo Molecular y Segundos Mensajeros</div>
+                                <p id="insp-molecular" class="text-slate-300 leading-relaxed text-xs sm:text-[13px]"></p>
+                            </div>
+
+                            <div class="surface-elevated p-4 rounded-xl space-y-2">
+                                <div class="font-bold text-rose-400 text-xs uppercase tracking-wider">3. Estímulos Activadores vs. Inhibidores</div>
+                                <p id="insp-triggers" class="text-slate-300 leading-relaxed text-xs sm:text-[13px]"></p>
+                            </div>
+
+                            <div class="bg-emerald-950/25 border border-emerald-500/25 p-4 rounded-xl space-y-2">
+                                <div class="font-bold text-emerald-400 text-xs uppercase tracking-wider">4. Correlación con Antihipertensivos en Consulta</div>
+                                <p id="insp-pharma" class="text-slate-200 leading-relaxed text-xs sm:text-[13px]"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA (4 COLS): SIMULADOR FARMACOLÓGICO Y MONITOR -->
+                <div class="xl:col-span-4 space-y-6">
+
+                    <!-- PANEL DE CONTROL DE FÁRMACOS -->
+                    <div class="surface-card rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
+                        <div class="border-b border-slate-800/80 pb-3.5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Simulador Farmacológico</span>
+                            <h2 class="text-base font-extrabold text-white mt-0.5">Bloqueo Molecular en Tiempo Real</h2>
+                        </div>
+
+                        <!-- Presets Clínicos Rápidos en 1 Clic -->
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Combinaciones Clínicas (1 Clic):</div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="applyDrugPreset('ieca_tiazida')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 text-[11px] font-semibold transition">IECA + Tiazida</button>
+                                <button onclick="applyDrugPreset('ara2_bcc')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/25 text-[11px] font-semibold transition">ARA-II + BCC</button>
+                                <button onclick="applyDrugPreset('triple')" class="px-2.5 py-1.5 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/25 text-[11px] font-semibold transition">Terapia Triple</button>
+                                <button onclick="applyDrugPreset('doble_bloqueo')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 text-[11px] font-semibold transition">Doble Bloqueo ⚠️</button>
+                                <button onclick="resetAllDrugs()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold transition">Limpiar</button>
+                            </div>
+                        </div>
+
+                        <!-- 7 Familias de Antihipertensivos -->
+                        <div class="space-y-2.5">
+                            <button onclick="toggleDrug('ieca')" id="drug-btn-ieca" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold text-[10px] mono-font">IECA</span>
+                                        <span class="text-xs font-bold text-white truncate">Enalapril, Captopril, Lisinopril</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">Endotelio pulmonar (ECA) y Art. Eferente</div>
+                                </div>
+                                <span id="status-ieca" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+
+                            <button onclick="toggleDrug('ara2')" id="drug-btn-ara2" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold text-[10px] mono-font">ARA-II</span>
+                                        <span class="text-xs font-bold text-white truncate">Losartán, Telmisartán, Valsartán</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">Receptor AT1 (Vasos, Z. Glomerulosa)</div>
+                                </div>
+                                <span id="status-ara2" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+
+                            <button onclick="toggleDrug('bcc')" id="drug-btn-bcc" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 font-bold text-[10px] mono-font">BCC</span>
+                                        <span class="text-xs font-bold text-white truncate">Amlodipino, Nifedipino (DHP)</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">Canal Ca²⁺ Tipo L (Músculo liso arteriolar)</div>
+                                </div>
+                                <span id="status-bcc" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+
+                            <button onclick="toggleDrug('tiazida')" id="drug-btn-tiazida" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold text-[10px] mono-font">DIUR</span>
+                                        <span class="text-xs font-bold text-white truncate">Clortalidona, HCTZ / Furosemida</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">TCD (NCC) / Asa de Henle (NKCC2)</div>
+                                </div>
+                                <span id="status-tiazida" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+
+                            <button onclick="toggleDrug('arm')" id="drug-btn-arm" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold text-[10px] mono-font">ARM</span>
+                                        <span class="text-xs font-bold text-white truncate">Espironolactona, Eplerenona</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">Célula Principal Túbulo Colector (MR)</div>
+                                </div>
+                                <span id="status-arm" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+
+                            <button onclick="toggleDrug('bb')" id="drug-btn-bb" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-bold text-[10px] mono-font">β-BLOQ</span>
+                                        <span class="text-xs font-bold text-white truncate">Metoprolol, Bisoprolol, Propranolol</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">Células Yuxtaglomerulares (β1) y Corazón</div>
+                                </div>
+                                <span id="status-bb" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+
+                            <button onclick="toggleDrug('idr')" id="drug-btn-idr" class="w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 font-bold text-[10px] mono-font">IDR</span>
+                                        <span class="text-xs font-bold text-white truncate">Aliskiren (Inhibidor Directo Renina)</span>
+                                    </div>
+                                    <div class="text-[11px] text-slate-400 mt-1 truncate">Bolsillo catalítico de la Renina</div>
+                                </div>
+                                <span id="status-idr" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font">OFF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MONITOR HEMODINÁMICO Y HORMONAL EN VIVO -->
+                    <div class="surface-card rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Monitor Hemodinámico</span>
+                            <span id="monitor-state-label" class="text-[11px] font-bold text-rose-400 mono-font">HTA Descontrolada</span>
+                        </div>
+
+                        <!-- KPIs Principales -->
+                        <div class="grid grid-cols-3 gap-2.5 text-center">
+                            <div class="surface-elevated p-3 rounded-xl">
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Presión Arterial</div>
+                                <div id="mon-bp" class="text-sm sm:text-base font-extrabold text-rose-400 mono-font mt-1">162/98</div>
+                                <div class="text-[10px] text-slate-500 mono-font">mmHg</div>
+                            </div>
+                            <div class="surface-elevated p-3 rounded-xl">
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">Potasio (K⁺)</div>
+                                <div id="mon-k" class="text-sm sm:text-base font-extrabold text-sky-300 mono-font mt-1">4.1</div>
+                                <div class="text-[10px] text-slate-500 mono-font">mEq/L</div>
+                            </div>
+                            <div class="surface-elevated p-3 rounded-xl">
+                                <div class="text-[10px] text-slate-400 uppercase font-semibold">RVP / Volumen</div>
+                                <div id="mon-rvp" class="text-xs font-extrabold text-amber-300 mono-font mt-1.5 leading-tight">↑↑ RVP / ↑ LEC</div>
+                            </div>
+                        </div>
+
+                        <!-- Matriz de 6 Biomarcadores -->
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-[#080d19] px-3 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between">
+                                <span class="text-slate-400">ARP:</span>
+                                <span id="bio-arp" class="font-bold text-amber-300 mono-font">Normal/Alta</span>
+                            </div>
+                            <div class="bg-[#080d19] px-3 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between">
+                                <span class="text-slate-400">Ang I:</span>
+                                <span id="bio-ang1" class="font-bold text-amber-300 mono-font">Basal</span>
+                            </div>
+                            <div class="bg-[#080d19] px-3 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between">
+                                <span class="text-slate-400">Ang II:</span>
+                                <span id="bio-ang2" class="font-bold text-rose-400 mono-font">↑↑ Elevada</span>
+                            </div>
+                            <div class="bg-[#080d19] px-3 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between">
+                                <span class="text-slate-400">Aldost.:</span>
+                                <span id="bio-aldo" class="font-bold text-rose-400 mono-font">↑↑ Elevada</span>
+                            </div>
+                            <div class="bg-[#080d19] px-3 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between">
+                                <span class="text-slate-400">Bradic.:</span>
+                                <span id="bio-brad" class="font-bold text-slate-300 mono-font">Degradada</span>
+                            </div>
+                            <div class="bg-[#080d19] px-3 py-2 rounded-lg border border-slate-800/80 flex items-center justify-between">
+                                <span class="text-slate-400">Na⁺ Orina:</span>
+                                <span id="bio-na" class="font-bold text-rose-300 mono-font">↓ Retención</span>
+                            </div>
+                        </div>
+
+                        <!-- Cuadro de Análisis Farmacológico Dinámico -->
+                        <div id="drug-synergy-box" class="bg-[#080d19] border border-slate-800 rounded-xl p-4 text-xs text-slate-200 leading-relaxed space-y-2">
+                            <div class="font-bold text-amber-300 uppercase tracking-wider text-[11px]">Análisis Fisiológico-Farmacológico:</div>
+                            <p id="drug-synergy-text"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             TAB 2: LABORATORIO HEMODINÁMICO GLOMERULAR
+             ========================================================================= -->
+        <section id="panel-glomerulo" class="tab-panel hidden space-y-6">
+            <div class="surface-card rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Microanatomía Funcional del Corpúsculo Renal</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
+                            Laboratorio Hemodinámico Glomerular: Arteriola Aferente vs. Eferente
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                            Visualiza cómo los antihipertensivos y los AINEs modifican la presión intraglomerular (P<sub>GC</sub>) y la Tasa de Filtración Glomerular (TFG).
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="surface-elevated px-4 py-2.5 rounded-xl text-center min-w-[140px]">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Presión Capilar (P<sub>GC</sub>)</span>
+                            <span id="glom-pgc-val" class="text-base font-extrabold text-sky-400 mono-font">55 mmHg</span>
+                        </div>
+                        <div class="surface-elevated px-4 py-2.5 rounded-xl text-center min-w-[140px]">
+                            <span class="text-[10px] text-slate-400 uppercase font-bold block">Filtrado (TFG)</span>
+                            <span id="glom-gfr-val" class="text-base font-extrabold text-emerald-400 mono-font">105 mL/min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selector de los 5 Escenarios -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <button onclick="setGlomScenario('normal')" id="glom-btn-normal" class="glom-btn text-left p-3.5 rounded-xl border transition">
+                        <div class="text-xs font-extrabold text-white">1. Glomérulo Normal</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Equilibrio PGE2 y Ang II</div>
+                    </button>
+                    <button onclick="setGlomScenario('diabetes_ieca')" id="glom-btn-diabetes_ieca" class="glom-btn text-left p-3.5 rounded-xl border transition">
+                        <div class="text-xs font-extrabold text-emerald-300">2. Nefroprotección DM2</div>
+                        <div class="text-[11px] text-slate-400 mt-1">IECA/ARA-II dilata Eferente</div>
+                    </button>
+                    <button onclick="setGlomScenario('estenosis')" id="glom-btn-estenosis" class="glom-btn text-left p-3.5 rounded-xl border transition">
+                        <div class="text-xs font-extrabold text-amber-300">3. Estenosis Bilateral</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Colapso TFG con IECA</div>
+                    </button>
+                    <button onclick="setGlomScenario('triple_whammy')" id="glom-btn-triple_whammy" class="glom-btn text-left p-3.5 rounded-xl border transition">
+                        <div class="text-xs font-extrabold text-rose-300">4. Triple Golpe Renal</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Diurético + AINE + IECA</div>
+                    </button>
+                    <button onclick="setGlomScenario('edema_bcc')" id="glom-btn-edema_bcc" class="glom-btn text-left p-3.5 rounded-xl border transition">
+                        <div class="text-xs font-extrabold text-purple-300">5. Amlodipino + Losartán</div>
+                        <div class="text-[11px] text-slate-400 mt-1">Resolución edema maleolar</div>
+                    </button>
+                </div>
+
+                <!-- Visor SVG (7 cols) + Explicación Clínica (5 cols) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 bg-[#050811] border border-slate-800 rounded-2xl p-4 sm:p-5 overflow-hidden">
+                        <svg id="glomerulus-svg" viewBox="0 0 740 400" class="w-full h-auto block">
+                            <defs>
+                                <radialGradient id="grad-bowman" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#0f172a" />
+                                    <stop offset="85%" stop-color="#1e293b" />
+                                    <stop offset="100%" stop-color="#334155" />
+                                </radialGradient>
+                            </defs>
+
+                            <!-- Encabezados de Arteriolas -->
+                            <text x="125" y="34" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="800">ARTERIOLA AFERENTE (Entrada)</text>
+                            <text x="125" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5">Regulada por Prostaglandinas (PGE2 / PGI2)</text>
+
+                            <text x="615" y="34" text-anchor="middle" fill="#f43f5e" font-size="12.5" font-weight="800">ARTERIOLA EFERENTE (Salida)</text>
+                            <text x="615" y="52" text-anchor="middle" fill="#94a3b8" font-size="10.5">Regulada por Angiotensina II (Receptor AT1)</text>
+
+                            <!-- Cápsula de Bowman y Túbulo Proximal -->
+                            <path d="M 265,155 C 265,75 475,75 475,155 C 475,222 425,262 400,282 L 400,368 L 340,368 L 340,282 C 315,262 265,222 265,155 Z"
+                                  fill="url(#grad-bowman)" stroke="#475569" stroke-width="3.5" />
+
+                            <!-- Arteriola Aferente -->
+                            <g id="aff-group" class="glom-transition">
+                                <rect id="aff-wall-top" x="30" y="123" width="255" height="10" rx="4" fill="#be123c" class="glom-transition" />
+                                <rect id="aff-wall-bot" x="30" y="167" width="255" height="10" rx="4" fill="#be123c" class="glom-transition" />
+                                <rect id="aff-lumen" x="30" y="133" width="260" height="34" fill="#ef4444" fill-opacity="0.45" class="glom-transition" />
+                                <line id="aff-flow-line" x1="35" y1="150" x2="285" y2="150" stroke="#fca5a5" stroke-width="4" class="flow-line glom-transition" />
+                                <!-- Placa de estenosis -->
+                                <g id="aff-stenosis-plaque" opacity="0" class="glom-transition">
+                                    <ellipse cx="105" cy="135" rx="30" ry="11" fill="#fde047" />
+                                    <ellipse cx="105" cy="165" rx="30" ry="11" fill="#fde047" />
+                                    <text x="105" y="108" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">ESTENOSIS ARTERIA RENAL</text>
+                                </g>
+                            </g>
+
+                            <!-- Arteriola Eferente -->
+                            <g id="eff-group" class="glom-transition">
+                                <rect id="eff-wall-top" x="455" y="129" width="255" height="10" rx="4" fill="#be123c" class="glom-transition" />
+                                <rect id="eff-wall-bot" x="455" y="161" width="255" height="10" rx="4" fill="#be123c" class="glom-transition" />
+                                <rect id="eff-lumen" x="450" y="139" width="260" height="22" fill="#ef4444" fill-opacity="0.45" class="glom-transition" />
+                                <line id="eff-flow-line" x1="455" y1="150" x2="705" y2="150" stroke="#fca5a5" stroke-width="3.5" class="flow-line glom-transition" />
+                            </g>
+
+                            <!-- Penacho Capilar Glomerular -->
+                            <g id="glomerular-tuft" class="glom-transition" style="transform-origin: 370px 160px;">
+                                <circle id="tuft-glow" cx="370" cy="160" r="60" fill="#ef4444" fill-opacity="0.28" class="glom-transition" />
+                                <path d="M 290,150 C 315,110 355,110 370,150 C 385,190 425,190 450,150" stroke="#f43f5e" stroke-width="11" fill="none" stroke-linecap="round" />
+                                <path d="M 295,157 C 325,200 365,200 375,155 C 388,113 420,117 448,153" stroke="#fb7185" stroke-width="8" fill="none" stroke-linecap="round" />
+                                <text id="tuft-pgc-text" x="370" y="164" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800" class="mono-font">PGC: 55 mmHg</text>
+                            </g>
+
+                            <!-- Flechas de Filtrado Glomerular (Grosor y opacidad dinámicos según TFG) -->
+                            <g id="filtrate-arrows" class="glom-transition">
+                                <line id="filt-arr-1" x1="350" y1="216" x2="350" y2="346" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arr-sky)" class="flow-line" />
+                                <line id="filt-arr-2" x1="370" y1="220" x2="370" y2="356" stroke="#38bdf8" stroke-width="4.5" marker-end="url(#arr-sky)" class="flow-line" />
+                                <line id="filt-arr-3" x1="390" y1="216" x2="390" y2="346" stroke="#38bdf8" stroke-width="3.5" marker-end="url(#arr-sky)" class="flow-line" />
+                            </g>
+
+                            <!-- Etiquetas dinámicas de estado y fármacos -->
+                            <rect x="35" y="198" width="205" height="36" rx="10" fill="#0c1220" stroke="#38bdf8" stroke-width="1.3" />
+                            <text id="aff-status-label" x="137" y="220" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="700">Aferente: Abierta (PGE2)</text>
+
+                            <rect x="500" y="198" width="205" height="36" rx="10" fill="#0c1220" stroke="#f43f5e" stroke-width="1.3" />
+                            <text id="eff-status-label" x="602" y="220" text-anchor="middle" fill="#fda4af" font-size="10.5" font-weight="700">Eferente: Tono normal (AT1)</text>
+
+                            <!-- Píldoras de fármacos actuando en arteriolas -->
+                            <g id="glom-drug-aff-badge" opacity="0" class="glom-transition">
+                                <rect x="52" y="246" width="170" height="28" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.2" />
+                                <text id="glom-drug-aff-text" x="137" y="264" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700"></text>
+                            </g>
+
+                            <g id="glom-drug-eff-badge" opacity="0" class="glom-transition">
+                                <rect x="518" y="246" width="170" height="28" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="1.2" />
+                                <text id="glom-drug-eff-text" x="603" y="264" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="700"></text>
+                            </g>
+
+                            <text x="370" y="388" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">TÚBULO CONTORNEADO PROXIMAL (Orina Primitiva)</text>
+                        </svg>
+                    </div>
+
+                    <!-- Panel Clínico Derecho -->
+                    <div class="lg:col-span-5 surface-elevated rounded-2xl p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                            <span id="glom-tag" class="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30"></span>
+                            <span id="glom-albumin-badge" class="text-xs font-bold text-emerald-400 mono-font"></span>
+                        </div>
+
+                        <h3 id="glom-title" class="text-lg font-extrabold text-white"></h3>
+                        <p id="glom-mechanism" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+
+                        <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-4 text-xs sm:text-[13px] text-emerald-200 leading-relaxed">
+                            <strong class="block uppercase tracking-wider text-[10px] text-emerald-400 mb-1.5">Perla Clínica para Consulta en UMF:</strong>
+                            <span id="glom-pearl"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             TAB 3: MATRIZ COMPARATIVA DE CAMBIOS BIOQUÍMICOS (↑ / ↓)
+             ========================================================================= -->
+        <section id="panel-matriz" class="tab-panel hidden space-y-6">
+            <div class="surface-card rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Referencia Rápida (ENARM / Fisiología)</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
+                            Matriz Comparativa de Cambios Bioquímicos por Familia
+                        </h2>
+                    </div>
+
+                    <!-- Buscador / Filtro Rápido -->
+                    <div class="relative w-full md:w-80">
+                        <input type="text" id="matrix-search" oninput="filterBiochemMatrix()" placeholder="Buscar familia o fármaco (ej. Losartán, K+)..." class="w-full px-4 py-2.5 rounded-xl bg-[#080d19] border border-slate-700/80 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-800/90">
+                    <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+                        <thead>
+                            <tr class="bg-[#080d19] border-b border-slate-800 text-slate-400 uppercase text-[11px] tracking-wider">
+                                <th class="p-4 font-bold">Grupo / Fármaco</th>
+                                <th class="p-4 font-bold">Diana Anatómica</th>
+                                <th class="p-4 font-bold text-center">ARP (Renina)</th>
+                                <th class="p-4 font-bold text-center">Ang I</th>
+                                <th class="p-4 font-bold text-center">Ang II</th>
+                                <th class="p-4 font-bold text-center">Aldosterona</th>
+                                <th class="p-4 font-bold text-center">Bradicinina</th>
+                                <th class="p-4 font-bold text-center">K⁺ Sérico</th>
+                                <th class="p-4 font-bold">Efecto Adverso Clave</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrix-tbody" class="divide-y divide-slate-800/70 bg-[#0c1220]">
+                            <!-- Generado dinámicamente para soportar búsqueda -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             TAB 4: RETOS CLÍNICOS DE AUTOEVALUACIÓN (4 CASOS COMPLETOS)
+             ========================================================================= -->
+        <section id="panel-retos" class="tab-panel hidden space-y-6">
+            <div class="surface-card rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Autoevaluación Integradora</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Retos Clínicos de Fisiología y Farmacología UMF</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="quiz-score-badge" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mono-font">
+                            Aciertos: 0 / 4
+                        </span>
+                        <span id="quiz-progress-badge" class="px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold mono-font">
+                            Caso 1 / 4
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Barra de Progreso -->
+                <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-purple-500 to-emerald-400 h-full transition-all duration-500" style="width: 25%"></div>
+                </div>
+
+                <!-- Pestañas de los 4 Casos -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <button onclick="loadQuizCase(0)" id="qtab-0" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition">Caso 1: Tos por IECA</button>
+                    <button onclick="loadQuizCase(1)" id="qtab-1" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition">Caso 2: Sinergia K⁺</button>
+                    <button onclick="loadQuizCase(2)" id="qtab-2" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition">Caso 3: Triple Golpe</button>
+                    <button onclick="loadQuizCase(3)" id="qtab-3" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition">Caso 4: Perfil ARP</button>
+                </div>
+
+                <!-- Tarjeta del Caso -->
+                <div class="surface-elevated rounded-2xl p-6 space-y-5">
+                    <p id="quiz-question" class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed"></p>
+                    <div id="quiz-options" class="space-y-3"></div>
+                </div>
+
+                <!-- Retroalimentación Fisiopatológica -->
+                <div id="quiz-feedback" class="hidden p-5 rounded-2xl border text-xs sm:text-sm leading-relaxed"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ============================================================================
+        // 1. NAVEGACIÓN POR PESTAÑAS PRINCIPALES (4 TABS)
+        // ============================================================================
+        function switchMainTab(tabId) {
+            const tabs = ['atlas', 'glomerulo', 'matriz', 'retos'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!panel || !btn) return;
+
+                if (t === tabId) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'main-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border border-emerald-500/50 bg-[#111a2e] shadow-lg shadow-emerald-950/30 text-left transition-all';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'main-tab-btn flex items-center justify-center sm:justify-start gap-3 px-4 py-3.5 rounded-xl border border-slate-800/80 bg-[#0b1120] hover:bg-[#10182b] text-left transition-all opacity-80 hover:opacity-100';
+                }
+            });
+        }
+
+        // ============================================================================
+        // 2. BASE DE DATOS DE LOS 11 NODOS ANATÓMICOS Y MOLECULARES DEL SRAA
+        // ============================================================================
+        const SRAA_NODES_DB = {
+            sns: {
+                category: "Modulador Neurogénico Central y Periférico",
+                title: "Sistema Nervioso Simpático (Bulbo Raquídeo, Corazón y Terminales β1)",
+                badge: "Diana: Betabloqueadores (Metoprolol, Bisoprolol)",
+                anatomy: "Centros vasomotores del bulbo raquídeo rostral ventrolateral (RVLM) que proyectan fibras simpáticas preganglionares hacia la cadena simpática toracolumbar (T1-L2). Sus fibras posganglionares liberan Noradrenalina directamente sobre el nodo SA, miocardio ventricular y las células yuxtaglomerulares de la arteriola aferente renal.",
+                molecular: "La Noradrenalina se une al receptor adrenérgico β1 acoplado a proteína Gs → activa la Adenilato Ciclasa → eleva el AMPc intracelular → activa la Proteína Cinasa A (PKA). En el riñón, la PKA estimula la exocitosis de gránulos de Renina; en el corazón, fosforila canales de Ca²⁺ tipo L aumentando el cronotropismo e inotropismo.",
+                triggers: "Activado por: Descenso de presión arterial detectado por los barorreceptores del seno carotídeo y arco aórtico (IX y X par), estrés agudo, hipoxia y por la propia Angiotensina II a nivel central (potenciación presináptica simpática).",
+                pharma: "Los Betabloqueadores cardioselectivos β1 (Metoprolol, Bisoprolol, Atenolol) y no selectivos (Propranolol, Carvedilol) cortan este estímulo simpático, disminuyendo tanto el gasto cardiaco como la secreción renal de renina."
+            },
+            higado: {
+                category: "Sustrato Proteico Inicial del Sistema",
+                title: "Hígado (Hepatocitos): Síntesis de Angiotensinógeno",
+                badge: "Precursor: α2-Globulina (452 aminoácidos)",
+                anatomy: "Los hepatocitos de los cordones hepáticos sintetizan y secretan de manera constitutiva hacia los sinusoides hepáticos y la circulación sistémica una glucoproteína globular llamada Angiotensinógeno (peso molecular ~55-60 kDa, 452 aminoácidos).",
+                molecular: "Aunque el angiotensinógeno circula en abundancia, su concentración no es constante: la transcripción del gen AGT en el hepatocito posee elementos de respuesta hormonal que incrementan su síntesis ante estímulos endocrinos e inflamatorios.",
+                triggers: "Aumentan la síntesis hepática de Angiotensinógeno: 1) Estrógenos (explica por qué los anticonceptivos orales combinados y el embarazo elevan la presión arterial), 2) Glucocorticoides (Cortisol / Síndrome de Cushing), 3) Hormonas tiroideas (T3) y 4) La propia Angiotensina II.",
+                pharma: "En la hipertensión inducida por anticonceptivos orales con etinilestradiol, el exceso de angiotensinógeno hepático activa el SRAA; suspender el estrógeno o emplear un IECA/ARA-II (en pacientes no embarazadas) revierte el mecanismo."
+            },
+            yuxta: {
+                category: "Enzima Limitante de la Velocidad del SRAA",
+                title: "Riñón y Aparato Yuxtaglomerular (Secreción de Renina)",
+                badge: "Diana: Betabloqueadores (β1) y Aliskiren (IDR)",
+                anatomy: "Tríada histológica en el polo vascular del glomérulo: 1) Células Yuxtaglomerulares (granulares) en la capa media de la arteriola aferente, 2) Mácula Densa en la pared del Túbulo Contorneado Distal inicial, y 3) Células Mesangiales Extraglomerulares (Lacis).",
+                molecular: "La Renina es una aspartil-proteasa que escinde el enlace Leu10-Val11 del angiotensinógeno (452 aa) para liberar Angiotensina I (10 aa). Su exocitosis es estimulada por ↑AMPc (vía β1 y PGE2/PGI2) e inhibida por ↑Ca²⁺ intracelular (paradoja del calcio).",
+                triggers: "Los 3 Gatillos Clásicos: 1) Barorreceptor intrarrenal (↓ presión de perfusión en arteriola aferente), 2) Mácula Densa (↓ entrega de NaCl sensada por NKCC2 → COX-2 → PGE2), y 3) Estímulo simpático β1.",
+                pharma: "• Aliskiren (IDR): Bloquea directamente el sitio activo de la renina.\n• Betabloqueadores: Reducen la secreción de renina al bloquear β1.\n• AINEs: Inhiben COX-2 en mácula densa y reducen renina causando retención de sodio."
+            },
+            ang1: {
+                category: "Péptido Intermediario de Tránsito",
+                title: "Circulación Sistémica: Angiotensina I (Decapéptido, 10 aa)",
+                badge: "Secuencia: Asp-Arg-Val-Tyr-Ile-His-Pro-Phe-His-Leu",
+                anatomy: "Péptido de 10 aminoácidos que viaja libre en el plasma sanguíneo tras la acción de la renina sobre el angiotensinógeno. Carece de actividad vasoconstrictora o mineralocorticoide significativa por sí mismo.",
+                molecular: "Funciona como el sustrato directo de la Enzima Convertidora de Angiotensina (ECA), la cual removerá los últimos dos aminoácidos del extremo C-terminal (Histidina-Leucina) al pasar por el lecho capilar pulmonar y endotelial.",
+                triggers: "Sus niveles plasmáticos aumentan drásticamente cuando se administra un IECA (como Enalapril o Captopril), ya que se sigue produciendo por la renina pero su conversión hacia Angiotensina II está bloqueada.",
+                pharma: "En presencia de bloqueo crónico con IECAs, parte de la Angiotensina I acumulada puede convertirse en Angiotensina II por vías no-ECA tisulares (como la Quimasa de mastocitos), fenómeno conocido como 'Escape de Angiotensina'."
+            },
+            pulmon: {
+                category: "Conversión Enzimática Endotelial y Eje de las Cininas",
+                title: "Pulmones y Endotelio Vascular: ECA (Cineminasa II)",
+                badge: "Diana: IECAs (Enalapril, Captopril, Lisinopril)",
+                anatomy: "Aunque la ECA existe en el endotelio de todos los vasos y en el borde en cepillo del túbulo proximal renal, el lecho capilar pulmonar posee la mayor superficie endotelial del cuerpo, convirtiendo en un solo paso casi toda la Angiotensina I en Angiotensina II.",
+                molecular: "La ECA (metaloproteasa dependiente de Zn²⁺) tiene DOS acciones simultáneas:\n1) Convierte Angiotensina I (10 aa) → Angiotensina II (8 aa).\n2) Degrada e inactiva a la Bradicinina (vasodilatador que actúa en receptores endoteliales B2 liberando NO y PGI2).",
+                triggers: "Al administrar un IECA, el fármaco quela el átomo de Zn²⁺ de la ECA. Esto produce doble beneficio antihipertensivo: disminuye Ang II y acumula Bradicinina activa (más vasodilatación mediada por NO y PGI2).",
+                pharma: "La acumulación de Bradicinina y Sustancia P en el árbol bronquial irrita las fibras C vagales produciendo TOS SECA persistente (5-20%) y puede causar ANGIOEDEMA. Si ocurre tos por IECA, se cambia a un ARA-II."
+            },
+            ang2: {
+                category: "Hormona Efectora Maestra del SRAA",
+                title: "Angiotensina II (Octapéptido Activo, 8 aa)",
+                badge: "Vida media plasmática: 1 a 2 minutos",
+                anatomy: "Octapéptido circulante y tisular que actúa sobre dos receptores acoplados a proteína G con efectos opuestos: el Receptor AT1 (predominante en el adulto, vasoconstrictor y profibrótico) y el Receptor AT2 (vasodilatador y antiproliferativo).",
+                molecular: "Efectos sistémicos vía AT1: 1) Vasoconstricción arteriolar (↑RVP), 2) Contracción preferencial de la Arteriola Eferente glomerular, 3) Activación de NHE3 en Túbulo Proximal, 4) Síntesis de Aldosterona, 5) Sed y liberación de ADH, 6) Potenciación simpática.",
+                triggers: "Degradada rápidamente por aminopeptidasas en Angiotensina III y IV, o por la enzima ECA2 hacia el heptapéptido vasodilatador Angiotensina (1-7).",
+                pharma: "Los IECAs reducen los niveles circulantes de Ang II; en cambio, los ARA-II (Losartán, Telmisartán) bloquean el receptor AT1 haciendo que la Ang II se acumule en sangre y se desvíe hacia el receptor benéfico AT2."
+            },
+            at2: {
+                category: "Brazo Contrarregulador y Cardiorrenoprotector",
+                title: "Vía Protectora: ECA2 → Angiotensina (1-7) y Receptores AT2 / Mas",
+                badge: "Potenciada durante el uso de ARA-II (Losartán)",
+                anatomy: "Expresada en endotelio coronario, renal y cardiomiocitos. La Enzima Convertidora de Angiotensina 2 (ECA2, no inhibida por los IECAs convencionales) convierte la Angiotensina II (8 aa) en Angiotensina 1-7 (7 aa).",
+                molecular: "Tanto el Receptor AT2 como el Receptor Mas activan fosfatasas (SHP-1) y la vía eNOS → ↑ Óxido Nítrico (NO) → ↑ GMPc → Vasodilatación, natriuresis, apoptosis de células hipertróficas e inhibición de la fibrosis miocárdica y glomerular.",
+                triggers: "Se activa intensamente cuando bloqueamos selectivamente el receptor AT1 con fármacos de la familia ARA-II (sartanes), ya que la Angiotensina II elevada solo encuentra libre al receptor AT2 y a la enzima ECA2.",
+                pharma: "Ventaja farmacológica de los ARA-II (Losartán, Telmisartán, Valsartán): además de impedir las acciones dañinas de AT1, reclutan activamente la cascada vasodilatadora y antifibrótica del receptor AT2 sin acumular bradicinina."
+            },
+            vasos: {
+                category: "Órgano Efector de la Resistencia Vascular Periférica (RVP)",
+                title: "Músculo Liso Vascular (Arteriolas Sistémicas y Arteriola Eferente)",
+                badge: "Diana: ARA-II (AT1) y Calcioantagonistas (Cav1.2)",
+                anatomy: "Túnica media de las arteriolas de resistencia sistémicas y, a nivel renal, con una densidad de receptores AT1 mucho mayor en la Arteriola Eferente (salida del glomérulo) que en la Aferente.",
+                molecular: "Convergen dos vías de contracción: 1) Receptor AT1 (Gq → PLC → IP3/DAG → ↑Ca²⁺ reticular) y 2) Canal de Ca²⁺ Tipo L (Cav1.2, entrada masiva de Ca²⁺ extracelular). El complejo Ca²⁺-Calmodulina activa MLCK → vasoconstricción.",
+                triggers: "La activación crónica del receptor AT1 activa vías MAPK/ERK y NADPH oxidasa (estrés oxidativo), causando hipertrofia de la pared arterial y disfunción endotelial.",
+                pharma: "• ARA-II (Losartán, Telmisartán): Antagonizan competitivamente al receptor AT1.\n• Calcioantagonistas DHP (Amlodipino, Nifedipino): Bloquean el canal de Ca²⁺ tipo L (Cav1.2) en el músculo liso arteriolar."
+            },
+            suprarrenal: {
+                category: "Eslabón Endocrino Mineralocorticoide",
+                title: "Corteza Suprarrenal (Zona Glomerulosa): Síntesis de Aldosterona",
+                badge: "Inhibida por IECA / ARA-II (Impiden estímulo AT1)",
+                anatomy: "Capa más externa de la corteza suprarrenal. Sus células carecen de 17α-hidroxilasa pero expresan de forma exclusiva la enzima Aldosterona Sintasa (CYP11B2).",
+                molecular: "La Angiotensina II se une a receptores AT1 (Gq/IP3/Ca²⁺) en la zona glomerulosa, estimulando el transporte de colesterol a la mitocondria (proteína StAR) y la transcripción de Aldosterona Sintasa (CYP11B2).",
+                triggers: "Los 2 grandes estímulos fisiológicos de la Aldosterona son: 1) Angiotensina II y 2) Hiperkalemia (un aumento mínimo de K⁺ sérico despolariza la membrana abriendo canales de Ca²⁺ para secretar aldosterona y excretar K⁺).",
+                pharma: "Al bloquear la síntesis de Ang II (IECA) o el receptor AT1 (ARA-II), cae la secreción de Aldosterona. Por ello, tanto IECAs como ARA-II disminuyen la excreción renal de potasio y pueden causar HIPERKALEMIA."
+            },
+            hipotalamo: {
+                category: "Integración Neuroendocrina del Agua Libre y la Sed",
+                title: "Hipotálamo (Órgano Subfornical) y Neurohipófisis (ADH / Vasopresina)",
+                badge: "Receptores V1 (Vascular) y V2 (Túbulo Colector)",
+                anatomy: "La Angiotensina II circulante atraviesa los órganos circunventriculares (carentes de barrera hematoencefálica: Órgano Subfornical y OVLT) y estimula los núcleos Supraóptico y Paraventricular del hipotálamo.",
+                molecular: "1) Activa el centro de la sed (conducta dipsogénica).\n2) Libera ADH (Arginina-Vasopresina) desde la neurohipófisis. En el túbulo colector, la ADH se une al receptor V2 (Gs → ↑AMPc → PKA) e inserta canales Acuaporina-2 (AQP2).",
+                triggers: "Estimulado simultáneamente por el aumento de la osmolaridad plasmática (>285 mOsm/kg) y por la hipovolemia / Angiotensina II.",
+                pharma: "Mientras la Aldosterona reabsorbe Na⁺ (y agua osmóticamente acoplada), la ADH reabsorbe agua libre. Al bloquear el SRAA disminuye la sed patológica en insuficiencia cardiaca."
+            },
+            nefrona: {
+                category: "Órgano Efector Renal de Sodio, Agua, Potasio y Ácido-Base",
+                title: "Nefrona Distal: TCD (NCC) y Célula Principal del Túbulo Colector (MR)",
+                badge: "Diana: Tiazidas (NCC), Furosemida (NKCC2) y Espironolactona (MR)",
+                anatomy: "Comprende: 1) Túbulo Proximal (NHE3 activado por Ang II), 2) Asa Gruesa de Henle (NKCC2) y Túbulo Contorneado Distal inicial (NCC), y 3) Túbulo Colector Cortical (Células Principales y Células Intercaladas tipo α).",
+                molecular: "En la Célula Principal, la Aldosterona se une al Receptor de Mineralocorticoides (MR) intracelular → transcribe SGK1 → inserta canales ENaC (reabsorbe Na⁺ creando luz electronegativa) → secreta K⁺ (ROMK) e H⁺ (H⁺-ATPasa) y activa Na⁺/K⁺-ATPasa.",
+                triggers: "Efecto neto de la Aldosterona: Retiene Na⁺ y H₂O (expande volumen y eleva PA) a cambio de tirar K⁺ e H⁺ en la orina (exceso de aldosterona → Hipokalemia + Alcalosis Metabólica).",
+                pharma: "• Espironolactona / Eplerenona (ARM): Antagonizan MR → ahorradores de potasio y antifibróticos.\n• Tiazidas (Clortalidona, HCTZ): Bloquean NCC en TCD → llega más Na⁺ al colector → riesgo de HIPOKALEMIA."
+            }
+        };
+
+        // ============================================================================
+        // 3. LOS 6 PASOS DEL RECORRIDO PEDAGÓGICO GUIADO
+        // ============================================================================
+        const GUIDED_STEPS = {
+            0: {
+                title: "Vista Libre: Todos los órganos y vías del SRAA activos",
+                narrative: "<strong class='text-emerald-300'>Modo Exploración Libre:</strong> Haz clic sobre cualquier órgano o molécula del diagrama para abrir su ficha histológica y farmacológica debajo, o activa los antihipertensivos en el panel derecho para visualizar los bloqueos moleculares en vivo.",
+                highlightNodes: [],
+                focusNode: null
+            },
+            1: {
+                title: "Paso 1 de 6: Los 3 Gatillos de la Renina (SNS + Aparato Yuxtaglomerular)",
+                narrative: "<strong class='text-amber-300'>1. Inicio en el Polo Vascular:</strong> Ante hipotensión o hipovolemia, el riñón responde mediante <strong>3 gatillos</strong>: 1) ↓ Perfusión en arteriola aferente (barorreceptor), 2) ↓ NaCl en la Mácula Densa (vía NKCC2 → COX-2 → PGE2), y 3) Estímulo simpático <strong>β1</strong> (Noradrenalina → ↑AMPc). Esto libera <strong>Renina</strong> a la sangre.",
+                highlightNodes: ['node-sns', 'node-yuxta'],
+                focusNode: 'yuxta'
+            },
+            2: {
+                title: "Paso 2 de 6: Hígado y Angiotensina I (Escisión Enzimática)",
+                narrative: "<strong class='text-sky-300'>2. Del Hígado al Plasma:</strong> El <strong>Hígado</strong> secreta constitutivamente <strong>Angiotensinógeno</strong> (452 aa). La <strong>Renina</strong> renal corta el enlace Leu10-Val11 para generar el decapéptido inactivo <strong>Angiotensina I (10 aa)</strong>.",
+                highlightNodes: ['node-higado', 'node-yuxta', 'node-ang1'],
+                focusNode: 'higado'
+            },
+            3: {
+                title: "Paso 3 de 6: Pulmón, ECA y Bradicinina",
+                narrative: "<strong class='text-emerald-300'>3. Endotelio Pulmonar:</strong> La <strong>ECA (Cineminasa II)</strong> realiza dos funciones críticas: 1) Convierte Ang I en el potente octapéptido <strong>Angiotensina II (8 aa)</strong>, y 2) Degrada a la <strong>Bradicinina</strong> vasodilatadora. Al inhibir la ECA con Enalapril baja Ang II y se acumula bradicinina (causando tos seca).",
+                highlightNodes: ['node-ang1', 'node-pulmon', 'node-bradicinina', 'node-ang2'],
+                focusNode: 'pulmon'
+            },
+            4: {
+                title: "Paso 4 de 6: Acciones Vasculares, Protectoras y Centrales de Angiotensina II",
+                narrative: "<strong class='text-rose-300'>4. El Efector Maestro:</strong> Vía <strong>Receptor AT1</strong> (Gq/IP3/Ca²⁺), la Ang II causa vasoconstricción arteriolar sistémica y de la arteriola eferente, y estimula sed y liberación de <strong>ADH</strong> en el hipotálamo. En contraste, la vía <strong>ECA2 → Ang(1-7) / AT2</strong> es vasodilatadora y antifibrótica.",
+                highlightNodes: ['node-ang2', 'node-vasos', 'node-at2', 'node-hipotalamo'],
+                focusNode: 'vasos'
+            },
+            5: {
+                title: "Paso 5 de 6: Aldosterona y Túbulo Colector",
+                narrative: "<strong class='text-purple-300'>5. Retención Hidrosalina Distal:</strong> La Ang II estimula la <strong>Zona Glomerulosa</strong> suprarrenal para secretar <strong>Aldosterona</strong>. En la Célula Principal del Túbulo Colector (receptor MR), induce canales <strong>ENaC</strong> y <strong>ROMK</strong>: retiene Na⁺ y agua a cambio de excretar K⁺ e H⁺.",
+                highlightNodes: ['node-ang2', 'node-suprarrenal', 'node-nefrona'],
+                focusNode: 'nefrona'
+            },
+            6: {
+                title: "Paso 6 de 6: Integración de las 7 Dianas Antihipertensivas",
+                narrative: "<strong class='text-teal-300'>6. Mapa Terapéutico Completo:</strong> Cada familia ataca un punto anatómico exacto: <strong>β-Bloqueadores</strong> (β1), <strong>Aliskiren</strong> (Renina), <strong>IECAs</strong> (ECA pulmonar), <strong>ARA-II</strong> (AT1), <strong>Calcioantagonistas</strong> (Canal Ca²⁺ L), <strong>Tiazidas/Asa</strong> (NCC/NKCC2) y <strong>Espironolactona</strong> (MR). ¡Usa los presets a la derecha!",
+                highlightNodes: ['node-sns', 'node-higado', 'node-yuxta', 'node-ang1', 'node-pulmon', 'node-bradicinina', 'node-ang2', 'node-at2', 'node-vasos', 'node-suprarrenal', 'node-hipotalamo', 'node-nefrona'],
+                focusNode: 'ang2'
+            }
+        };
+
+        let currentGuidedStep = 0;
+        let activeDrugs = { ieca: false, ara2: false, bcc: false, tiazida: false, arm: false, bb: false, idr: false };
+
+        function selectNode(nodeKey) {
+            const data = SRAA_NODES_DB[nodeKey];
+            if (!data) return;
+
+            document.querySelectorAll('.sraa-node').forEach(el => el.classList.remove('sraa-node-active'));
+            const target = document.getElementById(`node-${nodeKey}`);
+            if (target) target.classList.add('sraa-node-active');
+
+            document.getElementById('insp-category').textContent = data.category;
+            document.getElementById('insp-title').textContent = data.title;
+            document.getElementById('insp-badge').textContent = data.badge;
+            document.getElementById('insp-anatomy').innerHTML = data.anatomy.replace(/\n/g, '<br>');
+            document.getElementById('insp-molecular').innerHTML = data.molecular.replace(/\n/g, '<br>');
+            document.getElementById('insp-triggers').innerHTML = data.triggers.replace(/\n/g, '<br>');
+            document.getElementById('insp-pharma').innerHTML = data.pharma.replace(/\n/g, '<br>');
+        }
+
+        function setGuidedStep(stepNum) {
+            currentGuidedStep = stepNum;
+            const stepData = GUIDED_STEPS[stepNum] || GUIDED_STEPS[0];
+
+            document.getElementById('step-title').textContent = stepData.title;
+            document.getElementById('step-narrative-box').innerHTML = stepData.narrative;
+
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`step-btn-${i}`);
+                if (!btn) continue;
+                btn.className = (i === stepNum)
+                    ? 'step-btn text-left px-3.5 py-2.5 rounded-xl border border-indigo-400 bg-indigo-500/20 transition shadow-md'
+                    : 'step-btn text-left px-3.5 py-2.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/70 transition';
+            }
+
+            const allNodes = document.querySelectorAll('.sraa-node');
+            if (stepNum === 0 || stepData.highlightNodes.length === 0) {
+                allNodes.forEach(node => node.classList.remove('sraa-node-dimmed'));
+            } else {
+                allNodes.forEach(node => {
+                    node.classList.toggle('sraa-node-dimmed', !stepData.highlightNodes.includes(node.id));
+                });
+            }
+
+            if (stepData.focusNode) selectNode(stepData.focusNode);
+        }
+
+        function changeGuidedStep(delta) {
+            let next = currentGuidedStep + delta;
+            if (next < 0) next = 6;
+            if (next > 6) next = 0;
+            setGuidedStep(next);
+        }
+
+        // ============================================================================
+        // 4. SIMULADOR DE FÁRMACOS Y PRESETS CLÍNICOS
+        // ============================================================================
+        function toggleDrug(drugKey) {
+            activeDrugs[drugKey] = !activeDrugs[drugKey];
+            updateDrugSimulationUI();
+        }
+
+        function resetAllDrugs() {
+            Object.keys(activeDrugs).forEach(k => activeDrugs[k] = false);
+            updateDrugSimulationUI();
+        }
+
+        function applyDrugPreset(preset) {
+            resetAllDrugs();
+            if (preset === 'ieca_tiazida') { activeDrugs.ieca = true; activeDrugs.tiazida = true; }
+            if (preset === 'ara2_bcc')     { activeDrugs.ara2 = true; activeDrugs.bcc = true; }
+            if (preset === 'triple')       { activeDrugs.ara2 = true; activeDrugs.bcc = true; activeDrugs.tiazida = true; }
+            if (preset === 'doble_bloqueo'){ activeDrugs.ieca = true; activeDrugs.ara2 = true; }
+            updateDrugSimulationUI();
+        }
+
+        function updateDrugSimulationUI() {
+            const drugKeys = ['ieca', 'ara2', 'bcc', 'tiazida', 'arm', 'bb', 'idr'];
+
+            drugKeys.forEach(k => {
+                const btn = document.getElementById(`drug-btn-${k}`);
+                const badge = document.getElementById(`status-${k}`);
+                const lockSvg = document.getElementById(`lock-${k}`);
+                const isOn = activeDrugs[k];
+
+                if (btn && badge) {
+                    if (isOn) {
+                        btn.className = 'w-full text-left p-3 rounded-xl border border-emerald-500/60 bg-emerald-950/25 transition flex items-center justify-between gap-3 shadow-sm';
+                        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-slate-950 mono-font';
+                        badge.textContent = 'ON';
+                    } else {
+                        btn.className = 'w-full text-left p-3 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition flex items-center justify-between gap-3';
+                        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-400 mono-font';
+                        badge.textContent = 'OFF';
+                    }
+                }
+                if (lockSvg) lockSvg.setAttribute('opacity', isOn ? '1' : '0');
+            });
+
+            // Actualizar líneas de flujo SVG
+            document.getElementById('path-sns-jga')?.classList.toggle('flow-line-blocked', activeDrugs.bb);
+            document.getElementById('path-renin-ang1')?.classList.toggle('flow-line-blocked', activeDrugs.idr);
+            document.getElementById('path-eca-ang2')?.classList.toggle('flow-line-blocked', activeDrugs.ieca || activeDrugs.idr);
+            document.getElementById('path-bradykinin')?.classList.toggle('flow-line-blocked', activeDrugs.ieca);
+            document.getElementById('path-ang2-vessel')?.classList.toggle('flow-line-blocked', activeDrugs.ara2 || activeDrugs.ieca || activeDrugs.idr);
+            document.getElementById('path-ang2-adrenal')?.classList.toggle('flow-line-blocked', activeDrugs.ara2 || activeDrugs.ieca || activeDrugs.idr);
+            document.getElementById('path-aldosterone-nephron')?.classList.toggle('flow-line-blocked', activeDrugs.arm);
+
+            const pathAt2 = document.getElementById('path-ang2-at2');
+            if (pathAt2) pathAt2.setAttribute('stroke-width', activeDrugs.ara2 ? '4.8' : '2.6');
+
+            // Cálculo hemodinámico
+            let sys = 162, dia = 98, kLevel = 4.1;
+            if (activeDrugs.ieca)    { sys -= 16; dia -= 10; kLevel += 0.40; }
+            if (activeDrugs.ara2)    { sys -= 16; dia -= 10; kLevel += 0.35; }
+            if (activeDrugs.bcc)     { sys -= 18; dia -= 11; }
+            if (activeDrugs.tiazida) { sys -= 15; dia -= 8;  kLevel -= 0.55; }
+            if (activeDrugs.arm)     { sys -= 12; dia -= 7;  kLevel += 0.65; }
+            if (activeDrugs.bb)      { sys -= 12; dia -= 8;  kLevel += 0.15; }
+            if (activeDrugs.idr)     { sys -= 14; dia -= 9;  kLevel += 0.40; }
+
+            sys = Math.max(104, sys);
+            dia = Math.max(64, dia);
+            kLevel = Math.max(3.1, Math.min(6.4, kLevel));
+
+            const anyActive = drugKeys.some(k => activeDrugs[k]);
+            const dualRaaBlock = (activeDrugs.ieca && activeDrugs.ara2) || ((activeDrugs.ieca || activeDrugs.ara2) && activeDrugs.idr);
+
+            const monBp = document.getElementById('mon-bp');
+            const monK = document.getElementById('mon-k');
+            const monRvp = document.getElementById('mon-rvp');
+            const stateLabel = document.getElementById('monitor-state-label');
+
+            monBp.textContent = `${sys}/${dia}`;
+            monBp.className = sys < 135
+                ? 'text-sm sm:text-base font-extrabold text-emerald-400 mono-font mt-1'
+                : (sys < 145 ? 'text-sm sm:text-base font-extrabold text-amber-300 mono-font mt-1' : 'text-sm sm:text-base font-extrabold text-rose-400 mono-font mt-1');
+
+            monK.textContent = kLevel.toFixed(1);
+            monK.className = (kLevel > 5.2 || kLevel < 3.5)
+                ? 'text-sm sm:text-base font-extrabold text-rose-400 mono-font mt-1'
+                : 'text-sm sm:text-base font-extrabold text-sky-300 mono-font mt-1';
+
+            if (!anyActive) {
+                stateLabel.textContent = 'HTA Descontrolada';
+                stateLabel.className = 'text-[11px] font-bold text-rose-400 mono-font';
+                monRvp.textContent = '↑↑ RVP / ↑ LEC';
+            } else if (dualRaaBlock) {
+                stateLabel.textContent = '⚠️ DOBLE BLOQUEO (Contraindicado)';
+                stateLabel.className = 'text-[11px] font-bold text-rose-400 mono-font';
+                monRvp.textContent = '↓↓ PGC / Riesgo LRA';
+            } else if (sys <= 130) {
+                stateLabel.textContent = 'Meta Lograda (<130/80)';
+                stateLabel.className = 'text-[11px] font-bold text-emerald-400 mono-font';
+                monRvp.textContent = '↓↓ RVP / LEC Normal';
+            } else {
+                stateLabel.textContent = 'Respuesta Parcial';
+                stateLabel.className = 'text-[11px] font-bold text-amber-300 mono-font';
+                monRvp.textContent = '↓ RVP Moderada';
+            }
+
+            // Biomarcadores hormonales
+            let arp = 'Normal/Alta', ang1 = 'Basal', ang2 = '↑↑ Elevada', aldo = '↑↑ Elevada', brad = 'Degradada', na = '↓ Retención';
+            if (activeDrugs.idr) {
+                arp = '↓↓ ARP (↑Conc)'; ang1 = '↓↓ Baja'; ang2 = '↓↓ Baja'; aldo = '↓↓ Baja'; na = '↑ Natriuresis';
+            } else if (activeDrugs.bb && !activeDrugs.ieca && !activeDrugs.ara2 && !activeDrugs.tiazida) {
+                arp = '↓↓ Baja'; ang1 = '↓ Baja'; ang2 = '↓ Baja'; aldo = '↓ Baja'; na = '↔ Moderada';
+            } else if (activeDrugs.ieca) {
+                arp = '↑↑ Refleja'; ang1 = '↑↑ Alta'; ang2 = '↓↓ Muy Baja'; aldo = '↓↓ Muy Baja'; brad = '↑↑ Tos'; na = '↑ Natriuresis';
+            } else if (activeDrugs.ara2) {
+                arp = '↑↑ Refleja'; ang1 = '↑ Alta'; ang2 = '↑↑ (va a AT2)'; aldo = '↓↓ Muy Baja'; brad = '↔ Normal'; na = '↑ Natriuresis';
+            } else if (activeDrugs.tiazida) {
+                arp = '↑↑ Refleja'; ang1 = '↑ Alta'; ang2 = '↑ Alta'; aldo = '↑ Alta'; na = '↑↑ Natriuresis';
+            } else if (activeDrugs.arm) {
+                arp = '↑ Alta'; ang1 = '↑ Alta'; ang2 = '↑ Alta'; aldo = '↑↑ (MR bloq)'; na = '↑ Ahorra K⁺';
+            } else if (activeDrugs.bcc) {
+                arp = '↑ Leve'; ang1 = '↔ Basal'; ang2 = '↔ Basal'; aldo = '↔ Basal'; na = '↑ Leve';
+            }
+
+            document.getElementById('bio-arp').textContent = arp;
+            document.getElementById('bio-ang1').textContent = ang1;
+            document.getElementById('bio-ang2').textContent = ang2;
+            document.getElementById('bio-aldo').textContent = aldo;
+            document.getElementById('bio-brad').textContent = brad;
+            document.getElementById('bio-na').textContent = na;
+
+            // Análisis Dinámico
+            const synBox = document.getElementById('drug-synergy-box');
+            const synText = document.getElementById('drug-synergy-text');
+            synBox.className = dualRaaBlock
+                ? 'bg-rose-950/35 border border-rose-500/50 rounded-xl p-4 text-xs text-rose-100 leading-relaxed space-y-2'
+                : 'bg-[#080d19] border border-slate-800 rounded-xl p-4 text-xs text-slate-200 leading-relaxed space-y-2';
+
+            if (dualRaaBlock) {
+                synText.innerHTML = `<strong class="text-rose-400">🚨 DOBLE BLOQUEO DEL SRAA CONTRAINDICADO (ONTARGET / ALTITUDE):</strong> Nunca combines IECA + ARA-II ni sumes Aliskiren. Desploma la presión intraglomerular causando <strong>Lesión Renal Aguda, Hiperkalemia severa (${kLevel.toFixed(1)} mEq/L) e Hipotensión</strong> sin beneficio en mortalidad.`;
+                return;
+            }
+            if ((activeDrugs.ieca || activeDrugs.ara2) && activeDrugs.tiazida && !activeDrugs.bcc) {
+                synText.innerHTML = `<strong class="text-emerald-300">✅ SINERGIA PERFECTA (IECA/ARA-II + Tiazida):</strong> La Tiazida bloquea NCC en TCD (causando natriuresis e hipokalemia refleja), mientras el <strong>${activeDrugs.ieca ? 'IECA' : 'ARA-II'}</strong> bloquea la activación refleja de Renina/Aldosterona, potenciando el control de PA y <strong>neutralizando la pérdida de K⁺ (${kLevel.toFixed(1)} mEq/L)</strong>.`;
+                return;
+            }
+            if ((activeDrugs.ieca || activeDrugs.ara2) && activeDrugs.bcc && !activeDrugs.tiazida) {
+                synText.innerHTML = `<strong class="text-sky-300">✅ SINERGIA HEMODINÁMICA (IECA/ARA-II + Amlodipino):</strong> El Amlodipino dilata la arteriola precapilar (causando edema maleolar en monoterapia); al añadir el <strong>${activeDrugs.ieca ? 'IECA' : 'ARA-II'}</strong> se dilata el lado venular poscapilar/eferente, descomprimiendo el capilar y <strong>eliminando el edema</strong>.`;
+                return;
+            }
+            if ((activeDrugs.ieca || activeDrugs.ara2) && activeDrugs.bcc && activeDrugs.tiazida) {
+                synText.innerHTML = `<strong class="text-teal-300">🏆 TERAPIA TRIPLE ESTÁNDAR DE ORO:</strong> Ataca los 3 pilares: 1) Bloqueo del SRAA, 2) Vasodilatación arteriolar (BCC) y 3) Natriuresis tubular (Tiazida). Si la PA sigue descontrolada a dosis máximas → <em>HTA Resistente</em> (4° fármaco: <strong>Espironolactona</strong>).`;
+                return;
+            }
+
+            const desc = [];
+            if (activeDrugs.ieca) desc.push(`<strong class="text-emerald-300">• IECA:</strong> Inhibe la ECA pulmonar → ↓ Ang II y ↓ Aldosterona (ahorra K⁺), pero acumula <strong>Bradicinina</strong> (tos seca/angioedema). Suben ARP y Ang I por falta de retroalimentación negativa.`);
+            if (activeDrugs.ara2) desc.push(`<strong class="text-rose-300">• ARA-II:</strong> Bloquea AT1 en vasos y zona glomerulosa. La Ang II elevada se desvía al receptor protector <strong>AT2</strong>. No acumula bradicinina (sin tos).`);
+            if (activeDrugs.bcc) desc.push(`<strong class="text-blue-300">• BCC (DHP):</strong> Bloquea canales Ca²⁺ tipo L en músculo liso arteriolar y arteriola aferente. Puede causar edema maleolar en monoterapia.`);
+            if (activeDrugs.tiazida) desc.push(`<strong class="text-sky-300">• Tiazida / Asa:</strong> Bloquea NCC/NKCC2 → potente natriuresis, pero activa de forma refleja el SRAA con riesgo de <strong>hipokalemia</strong>.`);
+            if (activeDrugs.arm) desc.push(`<strong class="text-amber-300">• ARM (Espironolactona):</strong> Antagoniza MR en túbulo colector → natriuresis ahorradora de K⁺ y efecto antifibrótico.`);
+            if (activeDrugs.bb) desc.push(`<strong class="text-purple-300">• Betabloqueador:</strong> Bloquea β1 cardiaco y yuxtaglomerular (↓AMPc → ↓Renina), apagando toda la cascada.`);
+            if (activeDrugs.idr) desc.push(`<strong class="text-orange-300">• Aliskiren (IDR):</strong> Inhibe el sitio catalítico de la renina → caen ARP, Ang I, Ang II y Aldosterona.`);
+
+            synText.innerHTML = desc.length > 0
+                ? desc.join('<br><br>')
+                : 'Sin fármacos activos: El SRAA hiperactivo mantiene vasoconstricción arteriolar vía AT1, retención hidrosalina distal vía Aldosterona (ENaC) y remodelado cardiovascular.';
+        }
+
+        // ============================================================================
+        // 5. LABORATORIO HEMODINÁMICO GLOMERULAR (5 ESCENARIOS)
+        // ============================================================================
+        const GLOM_SCENARIOS = {
+            normal: {
+                tag: "Autorregulación Renal Fisiológica",
+                title: "1. Equilibrio Hemodinámico Glomerular Normal",
+                pgc: "55 mmHg", gfr: "105 mL/min",
+                albumin: "Albuminuria: Negativa (<30 mg/g)",
+                affTopY: 123, affBotY: 167, affLumenY: 133, affLumenH: 34,
+                effTopY: 129, effBotY: 161, effLumenY: 139, effLumenH: 22,
+                tuftScale: 1.0, tuftOpacity: 0.28, stenosis: false, filtOpacity: 1, filtWidth: 4,
+                affLabel: "Aferente: Abierta (PGE2)", effLabel: "Eferente: Tono normal (AT1)",
+                drugAff: "", drugEff: "",
+                mech: "En condiciones fisiológicas, la presión hidrostática glomerular (P<sub>GC</sub> ≈ 55 mmHg) se mantiene estable gracias al balance entre la <strong>Arteriola Aferente</strong> (dilatada por prostaglandinas PGE₂/PGI₂) y la <strong>Arteriola Eferente</strong> (contraída moderadamente por Angiotensina II vía receptores AT₁).",
+                pearl: "Las Prostaglandinas abren la puerta de entrada (Aferente) y la Angiotensina II entrecierra la puerta de salida (Eferente) para mantener la presión de filtrado."
+            },
+            diabetes_ieca: {
+                tag: "Nefroprotección en ERC y Diabetes",
+                title: "2. Nefropatía Diabética + Nefroprotección IECA / ARA-II",
+                pgc: "48 mmHg", gfr: "92 mL/min",
+                albumin: "Albuminuria: ↓↓ Reducida (-45%)",
+                affTopY: 120, affBotY: 170, affLumenY: 130, affLumenH: 40,
+                effTopY: 120, effBotY: 170, effLumenY: 130, effLumenH: 40,
+                tuftScale: 0.92, tuftOpacity: 0.20, stenosis: false, filtOpacity: 0.85, filtWidth: 3.5,
+                affLabel: "Aferente: Dilatada (DM2)", effLabel: "Eferente: DILATADA (IECA/ARA-II)",
+                drugAff: "", drugEff: "💊 IECA / ARA-II (Bloquea AT1)",
+                mech: "En Diabetes Mellitus ocurre <strong>hiperfiltración glomerular (P<sub>GC</sub> &gt; 65 mmHg)</strong> que daña la membrana basal y causa albuminuria. Al administrar un <strong>IECA o ARA-II</strong> se dilata la <strong>Arteriola Eferente</strong>, normalizando la P<sub>GC</sub> y frenando la progresión de la nefropatía.",
+                pearl: "Es normal y esperado que la creatinina suba hasta un 20–30% al iniciar un IECA/ARA-II por la reducción benéfica de la P<sub>GC</sub>. No lo suspendas salvo alza &gt;30% o K⁺ &gt;5.5 mEq/L."
+            },
+            estenosis: {
+                tag: "🚨 Contraindicación de IECA / ARA-II",
+                title: "3. Estenosis Bilateral de Arteria Renal + IECA / ARA-II",
+                pgc: "28 mmHg", gfr: "24 mL/min",
+                albumin: "Creatinina: ↑↑↑ (>2.8 mg/dL)",
+                affTopY: 133, affBotY: 157, affLumenY: 141, affLumenH: 18,
+                effTopY: 119, effBotY: 171, effLumenY: 129, effLumenH: 42,
+                tuftScale: 0.76, tuftOpacity: 0.12, stenosis: true, filtOpacity: 0.22, filtWidth: 1.8,
+                affLabel: "Aferente: Hipoperfundida", effLabel: "Eferente: Dilatada (Sin presión)",
+                drugAff: "⚠️ Placa de Estenosis", drugEff: "💊 IECA/ARA-II (Contraindicado)",
+                mech: "Con <strong>Estenosis Bilateral de la Arteria Renal</strong> entra muy poca sangre por la aferente; el glomérulo depende por completo de la Angiotensina II cerrando la <strong>Arteriola Eferente</strong> para filtrar. Si das un IECA/ARA-II, la salida se abre y la TFG colapsa provocando <strong>Lesión Renal Aguda</strong>.",
+                pearl: "Sospecha estenosis renovascular si la creatinina se eleva &gt;30-50% pocos días después de iniciar un IECA o ARA-II."
+            },
+            triple_whammy: {
+                tag: "🚨 Iatrogenia Frecuente en UMF",
+                title: "4. 'Triple Golpe Renal': Diurético + AINE + IECA/ARA-II",
+                pgc: "25 mmHg", gfr: "18 mL/min",
+                albumin: "Oliguria + Hiperkalemia + Azotemia",
+                affTopY: 137, affBotY: 153, affLumenY: 144, affLumenH: 12,
+                effTopY: 119, effBotY: 171, effLumenY: 129, effLumenH: 42,
+                tuftScale: 0.72, tuftOpacity: 0.10, stenosis: false, filtOpacity: 0.16, filtWidth: 1.5,
+                affLabel: "Aferente: CERRADA (AINE)", effLabel: "Eferente: ABIERTA (IECA/ARA-II)",
+                drugAff: "🚫 AINE + Diurético (↓PGE2)", drugEff: "💊 IECA / ARA-II (Abre salida)",
+                mech: "1) El <strong>Diurético</strong> depleta el volumen intravascular. 2) El <strong>AINE</strong> inhibe prostaglandinas cerrando la <strong>Arteriola Aferente</strong>. 3) El <strong>IECA/ARA-II</strong> mantiene abierta la <strong>Arteriola Eferente</strong>. Resultado: Colapso total de la P<sub>GC</sub> y Lesión Renal Aguda.",
+                pearl: "Nunca prescribas AINEs (naproxeno, diclofenaco, ketorolaco) a pacientes que toman IECA/ARA-II + Diurético. Usa Paracetamol o medidas físicas."
+            },
+            edema_bcc: {
+                tag: "Sinergia Capilar y Resolución de Edema",
+                title: "5. Amlodipino + Losartán (Resolución del Edema Maleolar)",
+                pgc: "51 mmHg", gfr: "108 mL/min",
+                albumin: "Edema Maleolar: Resuelto",
+                affTopY: 118, affBotY: 172, affLumenY: 128, affLumenH: 44,
+                effTopY: 120, effBotY: 170, effLumenY: 130, effLumenH: 40,
+                tuftScale: 1.0, tuftOpacity: 0.25, stenosis: false, filtOpacity: 1, filtWidth: 4,
+                affLabel: "Aferente: Dilatada (Amlodipino)", effLabel: "Eferente: Dilatada (Losartán)",
+                drugAff: "💊 Amlodipino (Dilata entrada)", drugEff: "💊 Losartán (Dilata salida)",
+                mech: "El <strong>Amlodipino</strong> dilata selectivamente el lado precapilar/aferente aumentando la presión hidrostática capilar y causando <strong>edema maleolar</strong>. Al sumar <strong>Losartán o Enalapril</strong>, se dilata también el lado poscapilar/eferente, equilibrando presiones y eliminando el edema.",
+                pearl: "El edema por Amlodipino NO responde a Furosemida (no es por retención de sodio): baja la dosis de Amlodipino a 5 mg y combínalo con IECA o ARA-II."
+            }
+        };
+
+        function setGlomScenario(scenKey) {
+            const s = GLOM_SCENARIOS[scenKey];
+            if (!s) return;
+
+            Object.keys(GLOM_SCENARIOS).forEach(k => {
+                const btn = document.getElementById(`glom-btn-${k}`);
+                if (!btn) return;
+                btn.className = (k === scenKey)
+                    ? 'glom-btn text-left p-3.5 rounded-xl border border-sky-400 bg-sky-500/15 transition shadow-md'
+                    : 'glom-btn text-left p-3.5 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/60 transition';
+            });
+
+            document.getElementById('glom-pgc-val').textContent = s.pgc;
+            document.getElementById('glom-gfr-val').textContent = s.gfr;
+            document.getElementById('tuft-pgc-text').textContent = `PGC: ${s.pgc}`;
+            document.getElementById('glom-tag').textContent = s.tag;
+            document.getElementById('glom-albumin-badge').textContent = s.albumin;
+            document.getElementById('glom-title').textContent = s.title;
+            document.getElementById('glom-mechanism').innerHTML = s.mech;
+            document.getElementById('glom-pearl').innerHTML = s.pearl;
+
+            document.getElementById('aff-wall-top').setAttribute('y', s.affTopY);
+            document.getElementById('aff-wall-bot').setAttribute('y', s.affBotY);
+            document.getElementById('aff-lumen').setAttribute('y', s.affLumenY);
+            document.getElementById('aff-lumen').setAttribute('height', s.affLumenH);
+
+            document.getElementById('eff-wall-top').setAttribute('y', s.effTopY);
+            document.getElementById('eff-wall-bot').setAttribute('y', s.effBotY);
+            document.getElementById('eff-lumen').setAttribute('y', s.effLumenY);
+            document.getElementById('eff-lumen').setAttribute('height', s.effLumenH);
+
+            document.getElementById('glomerular-tuft').style.transform = `scale(${s.tuftScale})`;
+            document.getElementById('tuft-glow').setAttribute('fill-opacity', s.tuftOpacity);
+            document.getElementById('aff-stenosis-plaque').setAttribute('opacity', s.stenosis ? '1' : '0');
+
+            // Ajustar flechas de filtrado según TFG
+            const filtGroup = document.getElementById('filtrate-arrows');
+            filtGroup.setAttribute('opacity', s.filtOpacity);
+            ['filt-arr-1', 'filt-arr-2', 'filt-arr-3'].forEach((id, idx) => {
+                const line = document.getElementById(id);
+                if (line) line.setAttribute('stroke-width', idx === 1 ? s.filtWidth + 0.8 : s.filtWidth);
+            });
+
+            document.getElementById('aff-status-label').textContent = s.affLabel;
+            document.getElementById('eff-status-label').textContent = s.effLabel;
+
+            const badgeAff = document.getElementById('glom-drug-aff-badge');
+            const badgeEff = document.getElementById('glom-drug-eff-badge');
+            badgeAff.setAttribute('opacity', s.drugAff ? '1' : '0');
+            document.getElementById('glom-drug-aff-text').textContent = s.drugAff;
+            badgeEff.setAttribute('opacity', s.drugEff ? '1' : '0');
+            document.getElementById('glom-drug-eff-text').textContent = s.drugEff;
+        }
+
+        // ============================================================================
+        // 6. MATRIZ BIOQUÍMICA CON PÍLDORAS Y BUSCADOR
+        // ============================================================================
+        const MATRIX_DATA = [
+            { group: "IECAs", drugs: "Enalapril, Captopril, Lisinopril", color: "text-emerald-300", target: "Endotelio pulmonar/vascular (ECA)", arp: "↑↑", ang1: "↑↑", ang2: "↓↓", aldo: "↓↓", brad: "↑↑", k: "↑", adverse: "Tos seca, Angioedema, Hiperkalemia" },
+            { group: "ARA-II", drugs: "Losartán, Telmisartán, Valsartán", color: "text-rose-300", target: "Receptor AT1 (Vasos, Z. Glomerulosa)", arp: "↑↑", ang1: "↑", ang2: "↑↑", aldo: "↓↓", brad: "↔", k: "↑", adverse: "Hiperkalemia, Teratogenicidad (sin tos)" },
+            { group: "IDR", drugs: "Aliskiren", color: "text-orange-300", target: "Sitio activo de la Renina circulante", arp: "↓↓", ang1: "↓↓", ang2: "↓↓", aldo: "↓↓", brad: "↔", k: "↑", adverse: "Hiperkalemia, Diarrea, Contraindicado con IECA/ARA-II" },
+            { group: "Betabloqueadores", drugs: "Metoprolol, Bisoprolol, Propranolol", color: "text-purple-300", target: "Células Yuxtaglomerulares y Corazón (β1)", arp: "↓↓", ang1: "↓", ang2: "↓", aldo: "↓", brad: "↔", k: "↑", adverse: "Bradicardia, Bloqueo AV, Broncoespasmo (no sel.)" },
+            { group: "ARM", drugs: "Espironolactona, Eplerenona", color: "text-amber-300", target: "Célula Principal Túbulo Colector (MR)", arp: "↑", ang1: "↑", ang2: "↑", aldo: "↑↑", brad: "↔", k: "↑↑", adverse: "Hiperkalemia severa, Ginecomastia (Espironolactona)" },
+            { group: "Tiazidas / Asa", drugs: "Clortalidona, HCTZ / Furosemida", color: "text-sky-300", target: "TCD (NCC) / Asa de Henle (NKCC2)", arp: "↑↑", ang1: "↑", ang2: "↑", aldo: "↑", brad: "↔", k: "↓↓", adverse: "Hipokalemia, Hiperuricemia, Hiperglucemia" },
+            { group: "Calcioantagonistas", drugs: "Amlodipino, Nifedipino (DHP)", color: "text-blue-300", target: "Músculo Liso Arteriolar (Canal Ca²⁺ L)", arp: "↑", ang1: "↔", ang2: "↔", aldo: "↔", brad: "↔", k: "↔", adverse: "Edema maleolar, Cefalea, Rubor facial" }
+        ];
+
+        function renderArrowPill(val) {
+            if (val.includes('↑↑')) return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold mono-font bg-rose-500/15 text-rose-300 border border-rose-500/30">${val}</span>`;
+            if (val.includes('↑'))  return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold mono-font bg-amber-500/15 text-amber-300 border border-amber-500/30">${val}</span>`;
+            if (val.includes('↓↓')) return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold mono-font bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${val}</span>`;
+            if (val.includes('↓'))  return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold mono-font bg-sky-500/15 text-sky-300 border border-sky-500/30">${val}</span>`;
+            return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold mono-font bg-slate-800 text-slate-400 border border-slate-700">${val}</span>`;
+        }
+
+        function filterBiochemMatrix() {
+            const q = (document.getElementById('matrix-search')?.value || '').toLowerCase().trim();
+            const tbody = document.getElementById('matrix-tbody');
+            if (!tbody) return;
+
+            const filtered = MATRIX_DATA.filter(row =>
+                row.group.toLowerCase().includes(q) ||
+                row.drugs.toLowerCase().includes(q) ||
+                row.target.toLowerCase().includes(q) ||
+                row.adverse.toLowerCase().includes(q)
+            );
+
+            tbody.innerHTML = filtered.map(r => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="p-4">
+                        <div class="font-bold ${r.color}">${r.group}</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">${r.drugs}</div>
+                    </td>
+                    <td class="p-4 text-slate-300">${r.target}</td>
+                    <td class="p-4 text-center">${renderArrowPill(r.arp)}</td>
+                    <td class="p-4 text-center">${renderArrowPill(r.ang1)}</td>
+                    <td class="p-4 text-center">${renderArrowPill(r.ang2)}</td>
+                    <td class="p-4 text-center">${renderArrowPill(r.aldo)}</td>
+                    <td class="p-4 text-center">${renderArrowPill(r.brad)}</td>
+                    <td class="p-4 text-center">${renderArrowPill(r.k)}</td>
+                    <td class="p-4 text-slate-300 text-xs">${r.adverse}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ============================================================================
+        // 7. RETOS CLÍNICOS UMF (4 CASOS CON PUNTAJE Y BARRA DE PROGRESO)
+        // ============================================================================
+        const QUIZ_CASES = [
+            {
+                question: "Paciente masculino de 58 años con diabetes tipo 2 e hipertensión arterial. Iniciaste Enalapril 10 mg cada 12 horas hace 3 semanas por microalbuminuria. Hoy acude porque presenta tos seca constante, de predominio nocturno, sin fiebre ni expectoración. ¿Cuál es el mecanismo anatómico-molecular exacto y la conducta correcta en la UMF?",
+                options: [
+                    { text: "A) El Enalapril bloqueó al receptor AT2 pulmonar; debes agregar Dextrometorfano y mantener el Enalapril.", correct: false },
+                    { text: "B) Al inhibir la ECA (Cineminasa II) en el endotelio pulmonar se impide la degradación de Bradicinina y Sustancia P; debes suspender Enalapril y cambiar a Losartán o Telmisartán (ARA-II).", correct: true },
+                    { text: "C) Es una infección respiratoria bacteriana secundaria al bloqueo de renina; debes iniciar Amoxicilina.", correct: false }
+                ],
+                explanation: "✅ <strong>Respuesta Correcta (B):</strong> La ECA pulmonar convierte Ang I en Ang II y además degrada a la <strong>Bradicinina</strong>. Al inhibirla con Enalapril, la bradicinina se acumula irritando fibras C vagales. Cambiar a un <strong>ARA-II (Losartán/Telmisartán)</strong> mantiene la nefroprotección sin inhibir la ECA ni acumular bradicinina."
+            },
+            {
+                question: "Mujer de 64 años en tratamiento con Hidroclorotiazida 25 mg/día en monoterapia, quien acude con PA 148/92 mmHg y potasio sérico de 3.3 mEq/L (hipokalemia). Decides agregar Losartán 50 mg cada 12 h. ¿Por qué esta combinación corrige tanto la presión arterial como el potasio sérico?",
+                options: [
+                    { text: "A) Porque el Losartán bloquea directamente el canal de calcio tipo L en la arteriola aferente.", correct: false },
+                    { text: "B) Porque la Hidroclorotiazida inhibe la enzima aldosterona sintasa en la corteza suprarrenal.", correct: false },
+                    { text: "C) Porque la Tiazida bloquea el cotransportador NCC en el TCD (activando de forma refleja la Renina y Aldosterona que tiran K⁺), mientras que el Losartán bloquea el receptor AT1 en la zona glomerulosa suprarrenal suprimiendo la Aldosterona y evitando la hipokalemia.", correct: true }
+                ],
+                explanation: "✅ <strong>Respuesta Correcta (C):</strong> Al bloquear NCC en el TCD, las tiazidas entregan más Na⁺ al túbulo colector y activan el SRAA, tirando K⁺. El <strong>Losartán</strong> frena la secreción de aldosterona en la corteza suprarrenal, potenciando la baja de PA y normalizando el potasio."
+            },
+            {
+                question: "Paciente de 71 años con antecedente de hipertensión arterial (toma Telmisartán 80 mg + Clortalidona 25 mg al día). Hace 5 días sufrió dolor de rodilla y se automedicó con Diclofenaco 100 mg cada 12 horas. Hoy acude por oliguria y elevación de creatinina de 0.9 a 2.6 mg/dL. ¿Qué ocurrió en las arteriolas de sus glomérulos?",
+                options: [
+                    { text: "A) Se dilató la arteriola aferente por el Diclofenaco y se contrajo la arteriola eferente por el Telmisartán.", correct: false },
+                    { text: "B) 'Triple Golpe Renal': Depleción de volumen (Clortalidona) + Vasoconstricción de la arteriola aferente al inhibir prostaglandinas PGE2/PGI2 (Diclofenaco) + Dilatación de la arteriola eferente al bloquear el receptor AT1 (Telmisartán), desplomando la presión de filtrado glomerular.", correct: true },
+                    { text: "C) El Diclofenaco bloqueó directamente los receptores de mineralocorticoides en el túbulo colector.", correct: false }
+                ],
+                explanation: "✅ <strong>Respuesta Correcta (B):</strong> Es el clásico <strong>'Triple Golpe Renal' (Triple Whammy)</strong>. Al combinar volumen reducido (diurético) + AINE (cierra la arteriola aferente) + ARA-II (abre la arteriola eferente), la presión hidrostática glomerular se desploma causando Lesión Renal Aguda."
+            },
+            {
+                question: "Si comparas el perfil bioquímico en sangre de un paciente tratado con Aliskiren (Inhibidor Directo de la Renina) frente a uno tratado con Losartán (ARA-II), ¿cómo se encontrarán la Actividad de Renina Plasmática (ARP), la Angiotensina I y la Angiotensina II en cada uno?",
+                options: [
+                    { text: "A) Con Aliskiren disminuyen la ARP, la Ang I y la Ang II; en cambio, con Losartán aumentan la ARP, la Ang I y la Ang II circulante.", correct: true },
+                    { text: "B) Con ambos fármacos aumentan la ARP, la Angiotensina I y la Aldosterona plasmática.", correct: false },
+                    { text: "C) Con Losartán disminuye la Angiotensina II plasmática porque bloquea la enzima ECA pulmonar.", correct: false }
+                ],
+                explanation: "✅ <strong>Respuesta Correcta (A):</strong> <strong>Aliskiren</strong> bloquea catalíticamente a la renina desde el primer paso, por lo que caen la ARP, Ang I, Ang II y Aldosterona. En cambio, con <strong>Losartán (ARA-II)</strong> el bloqueo ocurre hasta el receptor AT1 final, por lo que aumentan la ARP, Ang I y Ang II en plasma."
+            }
+        ];
+
+        const solvedCases = new Set();
+
+        function loadQuizCase(index) {
+            const q = QUIZ_CASES[index];
+            if (!q) return;
+
+            for (let i = 0; i < 4; i++) {
+                const tab = document.getElementById(`qtab-${i}`);
+                if (!tab) continue;
+                const isSolved = solvedCases.has(i);
+                if (i === index) {
+                    tab.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-purple-400 bg-purple-500/20 text-white transition shadow';
+                } else if (isSolved) {
+                    tab.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-950/30 text-emerald-300 transition';
+                } else {
+                    tab.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-800 bg-[#080d19] text-slate-400 hover:bg-slate-800 transition';
+                }
+            }
+
+            document.getElementById('quiz-progress-badge').textContent = `Caso ${index + 1} / 4`;
+            document.getElementById('quiz-progress-bar').style.width = `${((index + 1) / 4) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const optsContainer = document.getElementById('quiz-options');
+            optsContainer.innerHTML = '';
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.className = 'hidden';
+            feedbackBox.innerHTML = '';
+
+            q.options.forEach((opt, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-xl border border-slate-800 bg-[#080d19] hover:bg-slate-800/80 text-xs sm:text-sm text-slate-200 transition leading-relaxed';
+                btn.textContent = opt.text;
+                btn.onclick = () => evaluateQuizAnswer(index, optIdx, btn);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function evaluateQuizAnswer(caseIndex, optIndex, clickedBtn) {
+            const q = QUIZ_CASES[caseIndex];
+            const isCorrect = q.options[optIndex].correct;
+            const feedbackBox = document.getElementById('quiz-feedback');
+
+            if (isCorrect) {
+                solvedCases.add(caseIndex);
+                document.getElementById('quiz-score-badge').textContent = `Aciertos: ${solvedCases.size} / 4`;
+                clickedBtn.className = 'w-full text-left p-4 rounded-xl border border-emerald-500 bg-emerald-950/40 text-xs sm:text-sm text-emerald-200 font-semibold transition leading-relaxed';
+                feedbackBox.className = 'block p-5 rounded-2xl border border-emerald-500/40 bg-emerald-950/25 text-xs sm:text-sm text-slate-100 leading-relaxed';
+                feedbackBox.innerHTML = q.explanation;
+            } else {
+                clickedBtn.className = 'w-full text-left p-4 rounded-xl border border-rose-500 bg-rose-950/40 text-xs sm:text-sm text-rose-200 font-semibold transition leading-relaxed';
+                feedbackBox.className = 'block p-5 rounded-2xl border border-rose-500/40 bg-rose-950/25 text-xs sm:text-sm text-rose-200 leading-relaxed';
+                feedbackBox.innerHTML = '❌ <strong>Respuesta incorrecta.</strong> Analiza la fisiología del receptor implicado o la retroalimentación sobre el aparato yuxtaglomerular e intenta otra opción.';
+            }
+        }
+
+        // Inicialización segura
+        function initApp() {
+            switchMainTab('atlas');
+            selectNode('yuxta');
+            updateDrugSimulationUI();
+            setGlomScenario('normal');
+            filterBiochemMatrix();
+            loadQuizCase(0);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
